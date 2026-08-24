@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NextGen · Рес. менеджер / Куратор и Сотрудник</title>
+  <style>
+    :root{
+      --blue:#2563eb;--dark:#1e3a5f;--text:#1e293b;--muted:#64748b;--line:#e2e8f0;--bg:#f8fafc;
+      --red:#f28b82;--amber:#f4c067;--green:#74c69d;--shadow:0 18px 48px rgba(15,23,42,.12);
+      --pad:clamp(10px,1.4vw,18px);
+      --gap:clamp(8px,1.1vw,14px);
+      --radius:clamp(14px,1.4vw,22px);
+      --fs:clamp(14px,.35vw + 12px,16px);
+      --h1:clamp(22px,2.2vw + 12px,34px);
+      --h2:clamp(18px,1.2vw + 12px,26px);
+      --h3:clamp(15px,.6vw + 12px,18px);
+      --shell-w:min(1480px,calc(100% - 2*var(--pad)));
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;min-height:100dvh}
+    body{
+      margin:0;display:flex;flex-direction:column;
+      font-family:"Segoe UI",Arial,sans-serif;font-size:var(--fs);
+      background:var(--bg);color:var(--text);
+    }
+    button,input,select,textarea{font:inherit}
+
+    .hero{
+      flex:0 0 auto;padding:clamp(10px,1.2vw,16px) var(--pad) clamp(16px,2vw,26px);
+      color:white;
+      background:radial-gradient(circle at 10% 0,rgba(255,255,255,.18),transparent 28%),linear-gradient(135deg,var(--dark),var(--blue));
+    }
+    .top,.hero-main{width:var(--shell-w);margin:0 auto}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:clamp(15px,1.1vw + 12px,18px)}
+    .ng{width:clamp(32px,3vw,38px);height:clamp(32px,3vw,38px);border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.16);font-size:13px}
+    .pill{display:inline-flex;border-radius:999px;padding:6px 11px;background:rgba(255,255,255,.14);font-size:clamp(10px,.5vw + 9px,12px);font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+    .hero-main{margin-top:6px}
+    h1{margin:4px 0 0;font-size:var(--h1);line-height:1.1;letter-spacing:-.03em}
+    .hero p{margin:6px 0 0;max-width:min(720px,92%);color:#dbeafe;font-size:clamp(13px,.4vw + 12px,15px);line-height:1.4}
+
+    .shell{
+      width:var(--shell-w);margin:-10px auto var(--pad);
+      background:white;border:1px solid var(--line);border-radius:var(--radius);
+      box-shadow:var(--shadow);overflow:hidden;
+      display:flex;flex-direction:column;flex:1 1 auto;min-height:0;
+    }
+    body.role-entry .shell{min-height:clamp(320px,62dvh,720px)}
+    body:not(.role-entry) .shell{min-height:0}
+
+    .tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#f8fafc;border-bottom:1px solid var(--line);flex:0 0 auto;-webkit-overflow-scrolling:touch}
+    .tab{border:0;border-radius:12px;background:transparent;color:var(--muted);padding:8px 11px;font-weight:900;cursor:pointer;white-space:nowrap;font-size:clamp(12px,.3vw + 11px,14px)}
+    .tab.active{background:var(--blue);color:white}
+
+    .content{padding:var(--pad);flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+    .panel{display:none}.panel.active{display:block}
+    #entry.panel.active{
+      display:flex;flex:1;align-items:center;justify-content:center;
+      min-height:100%;
+    }
+
+    .layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.85fr);gap:var(--gap);align-items:start}
+    .layout-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);align-items:start}
+    .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+
+    .card{background:white;border:1px solid var(--line);border-radius:calc(var(--radius) - 4px);padding:clamp(12px,1.2vw,16px)}
+    .soft{background:#f8fafc}
+    .blue-card{background:linear-gradient(135deg,rgba(37,99,235,.08),rgba(30,58,95,.04));border-color:#bfdbfe}
+    .warn{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px;color:#9a3412}
+
+    h2{margin:0 0 6px;font-size:var(--h2);letter-spacing:-.03em}
+    h3{margin:0 0 8px;font-size:var(--h3)}
+    p{margin:0;line-height:1.4}.muted{color:var(--muted)}
+    .mini{font-size:clamp(12px,.25vw + 11px,13px);color:var(--muted);line-height:1.35}
+
+    label{display:block;margin:0 0 5px;font-size:clamp(10px,.2vw + 10px,12px);font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+    input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;outline:none;background:white;color:var(--text)}
+    input,select{padding:clamp(8px,.6vw,11px) 11px;font-weight:700;font-size:clamp(13px,.3vw + 12px,15px)}
+    textarea{min-height:clamp(56px,8dvh,84px);resize:vertical;padding:10px 12px;line-height:1.4;font-size:clamp(13px,.3vw + 12px,15px)}
+    textarea.tall{min-height:clamp(90px,14dvh,140px)}
+    .field{margin-bottom:clamp(6px,.8vw,10px)}
+
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .btn{border:0;border-radius:12px;padding:clamp(9px,.7vw,12px) clamp(12px,1.2vw,16px);font-weight:900;cursor:pointer;font-size:clamp(13px,.3vw + 12px,15px)}
+    .primary{background:var(--blue);color:white}.secondary{background:#f1f5f9;color:#334155}
+    .ghost{background:white;color:#1d4ed8;border:1px solid #bfdbfe}
+    .badge{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:900}
+    .badge.low{background:#fee2e2;color:#991b1b}.badge.mid{background:#ffedd5;color:#9a3412}.badge.high{background:#dcfce7;color:#166534}
+
+    .entry-grid{
+      width:min(100%,980px);display:grid;grid-template-columns:1fr 1fr;
+      gap:clamp(12px,2vw,22px);margin:0 auto;
+    }
+    .entry-card{
+      cursor:pointer;transition:.15s;text-align:left;
+      min-height:clamp(150px,28dvh,250px);
+      padding:clamp(18px,2.5vw,32px);
+      display:flex;flex-direction:column;justify-content:center;
+      border-width:2px;
+    }
+    .entry-card:hover,.entry-card:focus-visible{border-color:#2563eb;transform:translateY(-2px);outline:none}
+    .entry-card h2{font-size:clamp(20px,1.8vw + 12px,30px);margin-bottom:8px}
+    .entry-card p{font-size:clamp(14px,.5vw + 12px,17px);line-height:1.45}
+
+    .file-box{border:1px dashed #bfdbfe;background:#eff6ff;border-radius:12px;padding:10px;margin:4px 0 8px;overflow:hidden;min-width:0}
+    .file-list{display:grid;gap:5px;margin-top:6px;min-width:0}
+    .grid-2,.layout,.card,.field{min-width:0}
+    .file-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;border:1px solid #bfdbfe;background:white;color:#1d4ed8;border-radius:12px;padding:6px 8px;font-size:12px;font-weight:800}
+    .file-chip>span:first-child{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .file-remove{flex:0 0 auto;border:0;border-radius:999px;background:#fee2e2;color:#991b1b;padding:4px 8px;font-weight:900;cursor:pointer;white-space:nowrap}
+    .q-item{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:white;font-size:clamp(13px,.25vw + 12px,14px);margin-bottom:6px}
+    .q-item input{width:auto;margin-top:2px}.q-item.required{border-color:#bfdbfe;background:#eff6ff}
+    .mail-box{border:1px dashed #bfdbfe;background:#eff6ff;border-radius:14px;padding:12px;white-space:pre-wrap;line-height:1.45;font-size:clamp(13px,.25vw + 12px,14px)}
+    .score{font-size:clamp(34px,4vw,48px);line-height:1;font-weight:900}
+    .score.high{color:#238457}.score.mid{color:#b7791f}.score.low{color:#b91c1c}
+    .meter{height:8px;border-radius:999px;background:#e2e8f0;overflow:hidden;margin:8px 0 12px}.meter div{height:100%;width:0}
+    .meter.high div{background:var(--green)}.meter.mid div{background:var(--amber)}.meter.low div{background:var(--red)}
+    .issue,.tip,.good-item{border:1px solid var(--line);border-left:4px solid var(--blue);background:white;border-radius:12px;padding:8px 10px;margin-top:6px;font-size:clamp(12px,.25vw + 11px,14px);line-height:1.35}
+    .issue{border-left-color:var(--amber)}.issue.critical{border-left-color:var(--red)}.good-item{border-left-color:var(--green)}
+    .consent-label{display:flex;gap:8px;align-items:flex-start;text-transform:none;letter-spacing:0;color:var(--text);font-size:clamp(13px,.25vw + 12px,14px);font-weight:700}
+    .consent-label input{width:auto;margin-top:2px}
+    .chip-row{display:flex;flex-wrap:wrap;gap:6px}
+    .chip{border:1px solid var(--line);border-radius:999px;padding:5px 9px;background:white;font-size:12px;font-weight:800}
+    .ok-box{border:1px solid #bbf7d0;background:#ecfdf5;border-radius:14px;padding:10px 12px;color:#047857;font-size:clamp(13px,.25vw + 12px,14px)}
+    .board{width:100%;border-collapse:collapse;font-size:clamp(12px,.25vw + 11px,14px)}
+    th,td{border:1px solid var(--line);padding:8px;text-align:left}
+    th{background:#f8fafc;font-size:11px;text-transform:uppercase;color:var(--muted)}
+    .scroll-box{max-height:min(42dvh,360px);overflow:auto;-webkit-overflow-scrolling:touch}
+    .scroll-box.tall{max-height:min(58dvh,520px)}
+    .toast{position:fixed;right:var(--pad);bottom:var(--pad);background:#020617;color:white;border-radius:16px;padding:12px 14px;opacity:0;transform:translateY(8px);transition:.2s;z-index:30;font-size:13px;max-width:min(360px,calc(100% - 24px))}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .hidden{display:none!important}
+    .role-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+
+    /* Планшет / ноутбук уже */
+    @media (max-width:1100px){
+      .layout,.layout-3{grid-template-columns:1fr}
+      .grid-3{grid-template-columns:1fr 1fr}
+    }
+    /* Телефон */
+    @media (max-width:720px){
+      .entry-grid,.layout,.layout-3,.grid-2,.grid-3{grid-template-columns:1fr}
+      body.role-entry .shell{min-height:clamp(280px,68dvh,640px)}
+      .entry-card{min-height:clamp(120px,22dvh,180px);padding:18px}
+      .hero{padding-bottom:18px}
+      .shell{margin-top:-8px;border-radius:18px}
+      .tabs{padding:8px}
+      th,td{padding:6px;font-size:12px}
+      .board{display:block;overflow-x:auto}
+    }
+    /* Низкий экран (ноутбук 1366×768 и похожие) */
+    @media (max-height:820px){
+      .hero{padding-top:8px;padding-bottom:14px}
+      .hero p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+      textarea{min-height:52px}
+      textarea.tall{min-height:80px}
+      .entry-card{min-height:clamp(120px,24dvh,200px)}
+      .scroll-box{max-height:min(36dvh,280px)}
+      .scroll-box.tall{max-height:min(48dvh,380px)}
+    }
+    /* Большой монитор */
+    @media (min-width:1440px) and (min-height:900px){
+      :root{--pad:20px;--gap:16px}
+      .entry-card{min-height:260px}
+    }
+  </style>
+</head>
+<body class="role-entry">
+  <header class="hero">
+    <div class="top">
+      <div class="brand"><span class="ng">NG</span><span>NextGen EDU</span></div>
+      <span class="pill" id="rolePill">выбор роли</span>
+    </div>
+    <div class="hero-main">
+      <h1>NextGen · Подготовка к собеседованию</h1>
+      <p id="heroText">Выбери, кто ты: Рес. менеджер / Куратор задаёт задание, сотрудник проходит подготовку по своей ссылке.</p>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div id="navManager" class="tabs hidden">
+      <button class="tab active" data-tab="manager">Задание</button>
+      <button class="tab" data-tab="mail">Письмо</button>
+      <button class="tab" data-tab="board">Табло по ссылкам</button>
+      <button class="tab" data-go-role="entry">Сменить роль</button>
+    </div>
+    <div id="navEmployee" class="tabs hidden">
+      <button class="tab active" data-tab="employeeEnter">Вход по ссылке</button>
+      <button class="tab" data-tab="story">Самопрезентация</button>
+      <button class="tab" data-tab="training">Тренировка</button>
+      <button class="tab" data-tab="report">Итог</button>
+      <button class="tab" data-go-role="entry">Сменить роль</button>
+    </div>
+
+    <div class="content">
+      <!-- ENTRY -->
+      <section id="entry" class="panel active">
+        <div class="entry-grid">
+          <button class="card blue-card entry-card" id="enterManager" type="button">
+            <h2>Рес. менеджер / Куратор</h2>
+            <p class="muted" style="margin-top:8px">Задать критерии, прикрепить вакансию, выбрать обязательные вопросы и отправить ссылку сотруднику.</p>
+          </button>
+          <button class="card soft entry-card" id="enterEmployee" type="button">
+            <h2>Сотрудник</h2>
+            <p class="muted" style="margin-top:8px">Открыть задание по коду ссылки, подтвердить согласие, записать самопрезентацию и отработать вопросы.</p>
+          </button>
+        </div>
+      </section>
+
+      <!-- MANAGER -->
+      <section id="manager" class="panel">
+        <div class="layout">
+          <div class="card">
+            <div class="role-bar"><h2>Кабинет Рес. менеджера / Куратора</h2><span class="badge">только задание</span></div>
+            <p class="muted">Соберите задание и отправьте ссылку на корп. почту сотрудника.</p>
+            <div class="grid-3" style="margin-top:8px">
+              <div class="field"><label for="role">Профиль</label>
+                <select id="role"><option>AN - Аналитик</option><option>Разработчик</option><option>Тестировщик / QA</option><option>DevOps</option><option>DWH / Data / BI</option></select>
+              </div>
+              <div class="field"><label for="level">Уровень</label><select id="level"><option>Junior</option><option selected>Middle</option><option>Senior</option></select></div>
+              <div class="field"><label for="date">Дата интервью</label><input id="date" type="date"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="vacancyFiles">Профиль вакансии файлом</label>
+                <div class="file-box"><input id="vacancyFiles" type="file" multiple accept=".doc,.docx,.pdf,.jpg,.jpeg,.png,.xls,.xlsx"><div class="file-list" id="vacancyFileList"></div></div>
+                <textarea id="vacancy" placeholder="При необходимости дополните требования текстом.">Нужен аналитик: SQL, требования, коммуникация с заказчиком, личный вклад.</textarea>
+              </div>
+              <div class="field">
+                <label for="resumeFiles">Резюме / опыт файлом</label>
+                <div class="file-box"><input id="resumeFiles" type="file" multiple accept=".doc,.docx,.pdf,.jpg,.jpeg,.png,.xls,.xlsx"><div class="file-list" id="resumeFileList"></div></div>
+                <textarea id="customerInfo" placeholder="Информация по заказчику: формат, стиль, каверзные темы."></textarea>
+              </div>
+            </div>
+            <div class="field"><label for="email">Корп. почта сотрудника</label><input id="email" type="email" value="ivan.petrov@company.ru"></div>
+          </div>
+          <div class="card soft">
+            <h3>Обязательные вопросы</h3>
+            <div class="field" style="margin-top:8px"><label for="questionBlock">Блок</label>
+              <select id="questionBlock"><option value="Все блоки">Все блоки</option><option>Общие вопросы</option><option>Требования</option><option>Документация</option><option>SQL</option><option>DWH</option></select>
+            </div>
+            <div class="chip-row" id="selectedCountChip" style="margin-bottom:8px"></div>
+            <div id="questionChecks" class="scroll-box"></div>
+            <div class="actions">
+              <button class="btn primary" id="sendLink">Отправить ссылку сотруднику</button>
+              <button class="btn ghost" data-tab="board">Открыть табло</button>
+            </div>
+            <div id="managerResult" class="ok-box hidden" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="mail" class="panel">
+        <div class="layout">
+          <div class="card">
+            <h2>Письмо сотруднику</h2>
+            <div class="mail-box" id="mailPreview" style="margin-top:10px">Пока письмо не сформировано.</div>
+            <div class="actions">
+              <button class="btn secondary" data-tab="manager">Назад к заданию</button>
+              <button class="btn ghost" id="copyCodeBtn" disabled>Скопировать код задания</button>
+            </div>
+          </div>
+          <aside class="card soft">
+            <h3>Что сделать дальше</h3>
+            <p class="mini" style="margin-top:8px">Отправьте письмо сотруднику. Для проверки роли сотрудника выберите «Сменить роль» → «Сотрудник» и введите код задания из письма.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="board" class="panel">
+        <div class="card">
+          <h2>Табло по ссылкам</h2>
+          <p class="muted">Здесь Рес. менеджер / Куратор видит прогресс по коду задания, без почты и ФИО.</p>
+          <div style="overflow:auto;margin-top:12px">
+            <table class="board">
+              <thead>
+                <tr>
+                  <th>Код ссылки</th>
+                  <th>Профиль</th>
+                  <th>Ссылка отправлена</th>
+                  <th>Вход по ссылке</th>
+                  <th>Согласие</th>
+                  <th>Обучение завершено</th>
+                  <th>Средний балл</th>
+                  <th>Обновлено</th>
+                </tr>
+              </thead>
+              <tbody id="boardBody"><tr><td colspan="8" class="mini">Пока нет заданий.</td></tr></tbody>
+            </table>
+          </div>
+          <p class="mini" style="margin-top:10px">На табло у куратора — только код и факт согласия с датой/временем, без почты и ФИО.</p>
+          <div class="card soft" style="margin-top:12px">
+            <h3>Демо: запись в Яндекс.Таблицу (отдел обучения)</h3>
+            <p class="mini" style="margin-top:6px">Сюда уходит отметка согласия: дата, время, код задания и корп. почта сотрудника. Куратору почта на табло не показывается.</p>
+            <div id="consentLogBox" class="mini" style="margin-top:8px">Пока записей о согласии нет.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EMPLOYEE -->
+      <section id="employeeEnter" class="panel">
+        <div class="layout">
+          <div class="card">
+            <h2>Вход сотрудника по ссылке</h2>
+            <p class="muted">Вставь код задания из письма. ФИО вводить не нужно.</p>
+            <div class="field" style="margin-top:12px;max-width:420px">
+              <label for="taskCodeInput">Код задания</label>
+              <input id="taskCodeInput" placeholder="Например: Z-ABC123">
+            </div>
+            <div class="actions"><button class="btn primary" id="openTaskBtn">Открыть задание</button></div>
+            <div id="employeeEnterMsg" class="warn hidden" style="margin-top:12px"></div>
+          </div>
+          <aside class="card soft">
+            <h3>Как это выглядит для сотрудника</h3>
+            <p class="mini" style="margin-top:8px">1) Открыл письмо → 2) Перешёл по ссылке / ввёл код → 3) Поставил согласие → 4) Записал самопрезентацию → 5) Ответил на обязательные вопросы.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="story" class="panel">
+        <div class="layout-3">
+          <div class="card">
+            <h2>Видео / аудио самопрезентация</h2>
+            <p class="mini" id="taskMetaStory">Сначала войдите по коду задания.</p>
+            <div id="consentBox" class="card soft hidden" style="margin-top:8px">
+              <label class="consent-label"><input id="consent" type="checkbox"><span>Я подтверждаю согласие на обработку данных для подготовки к собеседованию: резюме, аудио/видео и материалы тренировки.</span></label>
+              <p class="mini" id="consentStatus" style="margin-top:6px">Согласие пока не подтверждено.</p>
+            </div>
+            <div id="storyFields" class="hidden">
+              <div class="field" style="margin-top:8px">
+                <label for="mediaFiles">Запись ответа</label>
+                <div class="file-box"><input id="mediaFiles" type="file" multiple accept="audio/*,video/*"><div class="file-list" id="mediaFileList"></div></div>
+              </div>
+              <div class="field"><label for="selfStory">Текстовая расшифровка, если есть</label><textarea id="selfStory" class="tall" placeholder="Вставь расшифровку или оставь пустым, если есть только запись."></textarea></div>
+              <div class="actions"><button class="btn primary" id="analyzeSelf">Проверить запись / расшифровку</button><button class="btn ghost" data-tab="training">К вопросам</button></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Карточка проекта</h3>
+            <div class="field" style="margin-top:8px"><label for="projectStory">Рассказ о сильной задаче</label><textarea id="projectStory" class="tall" placeholder="Проект, роль, стек, задачи, личный вклад, результат."></textarea></div>
+            <div class="field"><label for="behaviorNotes">Поведение на видео</label><textarea id="behaviorNotes" placeholder="Уверенность, темп, паузы, лишние слова."></textarea></div>
+            <div class="actions"><button class="btn secondary" id="analyzeProject">Проверить рассказ о проекте</button></div>
+          </div>
+          <aside class="card soft" id="storyResult"><h3>Рекомендации</h3><p class="mini">После проверки здесь появится оценка и подсказки.</p></aside>
+        </div>
+      </section>
+
+      <section id="training" class="panel">
+        <div class="layout">
+          <div class="card">
+            <h2>Обязательные вопросы</h2>
+            <p class="muted" id="trainingMeta">Сначала войдите по коду задания.</p>
+            <div id="employeeQuestions" class="scroll-box tall" style="margin-top:8px"></div>
+          </div>
+          <aside class="card soft">
+            <h3>Сводка</h3>
+            <div id="trainingSummary" class="mini" style="margin-top:8px">Пока нет ответов.</div>
+            <div id="lastAnswerTips" style="margin-top:10px"></div>
+            <div class="actions"><button class="btn primary" id="finishTraining">Завершить подготовку</button></div>
+            <div id="finishResult" class="ok-box hidden" style="margin-top:10px"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="report" class="panel">
+        <div class="layout">
+          <div class="card">
+            <h2>Итоговый отчёт</h2>
+            <div class="mail-box" id="reportText" style="margin-top:10px">Пройдите подготовку — затем соберите отчёт.</div>
+            <div class="actions"><button class="btn primary" id="buildReport">Собрать отчёт</button></div>
+          </div>
+          <aside class="card soft">
+            <h3>Шкала</h3>
+            <p class="mini" style="margin-top:8px"><b>8–10</b> можно выпускать<br><b>5–7</b> нужна доработка<br><b>0–4</b> высокий риск</p>
+          </aside>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast">Готово</div>
+
+  <script>
+    const STORAGE_TASKS = 'nextgenDemoTasks.v2';
+    const STORAGE_BOARD = 'nextgenDemoBoard.v2';
+    const STORAGE_CONSENT = 'nextgenDemoConsent.v2';
+    const allQuestions = [
+      {id:'q1', text:'Расскажите про сложную задачу', block:'Общие вопросы',
+        need:['проблем','сделал','результат'],
+        needGroups:[
+          ['проблем','инцидент','ошибк','удал','случайн','сложн','сбой','упал','потеря','папк','документ'],
+          ['сделал','сделала','восстанов','проверил','проверила','сообщил','сообщила','разобрал','разобрала','лично','бэкап','backup','исправил','исправила','откат'],
+          ['результат','итог','удалось','сдал','сдала','срок','повторов','больше не']
+        ],
+        miss:[
+          {k:['проблем','инцидент','ошибк','упал','сбой','сложн','удал','случайн','потеря'], tip:'Начни с проблемы: что случилось, почему это было сложно и какой был риск для заказчика.'},
+          {k:['сделал','сделала','восстанов','проверил','проверила','сообщил','сообщила','разобрал','лично','бэкап','исправил'], tip:'После проблемы отдельно скажи свои действия по исправлению: что сделал(а) именно ты, а не только факт ошибки.'},
+          {k:['результат','итог','удалось','сдал','сдала','срок','повторов'], tip:'Закрой ответ итогом для заказчика и тем, что сделал(а), чтобы такое больше не повторилось.'}
+        ],
+        example:'Пример сильного ответа: «Прод упал из-за ошибки в релизе. Я разобрала логи, нашла причину в конфиге, согласовала откат и проверила мониторинг. Итог: сервис подняли за 40 минут, повторов не было».'},
+      {id:'q2', text:'Что вы делаете, если не знаете ответ?', block:'Общие вопросы',
+        need:['уточн','провер','честн','источник'],
+        miss:[
+          {k:['честн','не знаю','границ'], tip:'Скажи честно, что именно не знаешь, без отмазок.'},
+          {k:['уточн','вопрос','уточнить'], tip:'Добавь: какие уточняющие вопросы задашь, чтобы сузить задачу.'},
+          {k:['провер','документ','источник','коллег','лог'], tip:'Опиши, где проверишь ответ: документы, логи, коллега, тест.'}
+        ],
+        example:'Сильный ответ: «Честно скажу границу опыта, задам 1–2 уточнения и проверю в документации / на стенде, потом вернусь с фактами».'},
+      {id:'q3', text:'Как вы собираете требования?', block:'Требования',
+        need:['заказчик','интервью','фикс','уточн'],
+        miss:[
+          {k:['заказчик','стейкхолдер','бизнес','пользовател'], tip:'Укажи, с кем собираешь требования: заказчик, пользователи, смежные команды.'},
+          {k:['интервью','воркшоп','опрос','as-is','as is','демо'], tip:'Назови способы сбора: интервью, воркшоп, разбор AS-IS, просмотр текущего процесса.'},
+          {k:['фикс','зафикс','confluence','jira','документ','критер'], tip:'Обязательно скажи, как фиксируешь договорённости и критерии приёмки, чтобы не потерять смысл.'}
+        ],
+        example:'Сильный ответ: «Беру интервью у заказчика и пользователей, разбираю AS-IS, фиксирую в Confluence/Jira и возвращаюсь с уточнениями и критериями приёмки».'},
+      {id:'q4', text:'Виды требований и их отличия', block:'Требования',
+        need:['бизнес','пользовател','функционал','нефунк'],
+        miss:[
+          {k:['бизнес'], tip:'Бизнес-требования — зачем системе существовать для бизнеса (цель/ценность).'},
+          {k:['пользовател','user stor'], tip:'Пользовательские — что нужно роли пользователя (часто user story).'},
+          {k:['функционал'], tip:'Функциональные — что система должна уметь делать.'},
+          {k:['нефунк','производител','безопасност'], tip:'Нефункциональные — качество: скорость, безопасность, доступность.'}
+        ],
+        example:'Коротко и по делу: бизнес → пользовательские → функциональные / нефункциональные, с одним примером на каждый тип.'},
+      {id:'q5', text:'Какие документы вы готовили?', block:'Документация',
+        need:['документ','story','схем','постанов'],
+        miss:[
+          {k:['постанов','бриф','тз','спецификац'], tip:'Назови постановку / ТЗ / спецификацию, если готовил(а).'},
+          {k:['story','user story','критер'], tip:'Упомяни user story и критерии приёмки.'},
+          {k:['схем','bpmn','er','диаграмм'], tip:'Добавь схемы процессов или данных, если они были в твоей работе.'}
+        ],
+        example:'Сильный ответ: перечислите 2–3 реальных артефакта и для чего каждый использовался.'},
+      {id:'q6', text:'Чем WHERE отличается от HAVING?', block:'SQL',
+        need:['where','having','групп'],
+        miss:[
+          {k:['where'], tip:'В ответе нужно явно сказать, что WHERE фильтрует строки до группировки GROUP BY.'},
+          {k:['having'], tip:'Добавь, что HAVING фильтрует уже группы после агрегации, например COUNT или SUM.'},
+          {k:['групп','group'], tip:'Свяжи отличие с группировкой: без GROUP BY конструкция HAVING обычно не нужна.'}
+        ],
+        example:'Правильный смысл такой: WHERE работает до группировки по строкам, HAVING — после, по результатам агрегатов, например чтобы найти клиентов с суммой заказов больше 1000.'},
+      {id:'q7', text:'Как найти дубли в данных?', block:'SQL',
+        need:['group','count','дубл'],
+        miss:[
+          {k:['group','групп'], tip:'Обычно группируют по ключу, где ищут повторы.'},
+          {k:['count','having'], tip:'Дубли: GROUP BY ... HAVING COUNT(*) > 1.'},
+          {k:['row_number','оконн'], tip:'Можно добавить вариант через ROW_NUMBER() OVER (...) для выбора строки на удаление.'}
+        ],
+        example:'Базовый приём: SELECT key, COUNT(*) FROM t GROUP BY key HAVING COUNT(*) > 1.'},
+      {id:'q8', text:'Что такое S2T-маппинг?', block:'DWH',
+        need:['source','target','маппинг','поле'],
+        miss:[
+          {k:['source','источник'], tip:'S2T: Source — откуда берём данные (таблица/поле источника).'},
+          {k:['target','приёмник','целев'], tip:'Target — куда кладём (целевая таблица/поле).'},
+          {k:['преобразов','правил','тип','null'], tip:'Опишите правила преобразования: типы, NULL, расчётные поля.'}
+        ],
+        example:'S2T — таблица соответствий полей источника и приёмника + правила преобразования для загрузки в DWH.'},
+      {id:'q9', text:'Какие бывают слои хранилища данных?', block:'DWH',
+        need:['stg','ods','dds','витрин'],
+        miss:[
+          {k:['stg','staging','сыры'], tip:'STG/Staging — сырые данные «как пришли».'},
+          {k:['ods','очищ'], tip:'ODS — очищенные и приведённые данные.'},
+          {k:['dds','детализир','ядро'], tip:'DDS/ядро — детализированная модель хранилища.'},
+          {k:['витрин','mart','dm'], tip:'Витрины (Data Mart) — данные для отчётности и пользователей.'}
+        ],
+        example:'Частая схема: STG → ODS → DDS → витрины. Назовите роль каждого слоя своими словами.'}
+    ];
+    // Словари из EDU NextGen_Собесы_20260813 (критерии рассказа / текста)
+    const weakWords = ['немного','чуть-чуть','поковырялся','игрались','какой-то небольшой','как бы','просто помогал','я там просто','вроде','наверное','тра ля','ля ля','короче','типа','ну вот','эээ','ммм'];
+    const strongWords = ['лично','отвечал','отвечала','сделал','сделала','подготовил','подготовила','согласовал','согласовала','разобрал','разобрала','проверил','проверила','вел блок','зона ответственности','на моей стороне','результат','в результате'];
+    const selfBlocks = [
+      {keys:['зовут','я ','работаю','являюсь','аналитик','разработ','тестир','devops'], tip:'В начале не хватает блока «Кто я»: коротко представься и назови роль.'},
+      {keys:['опыт','работал','работала','проект','участвовал','участвовала'], tip:'Добавь блок «Какой у меня опыт»: 1–2 релевантных проекта без лишней детализации.'},
+      {keys:['лично','отвечал','отвечала','сделал сам','сделала сама','моя зона','на моей стороне','вел блок','вела блок'], tip:'Нужен блок «Что я сделал сам»: заказчик должен услышать твой личный вклад, а не только «мы».'},
+      {keys:['использовал','использовала','инструмент','jira','confluence','sql','postman','git'], tip:'Укажи инструменты и подходы, релевантные вакансии, а не весь возможный список.'},
+      {keys:['результат','в результате','итог','удалось','получил','получила'], tip:'Закрой рассказ результатом: какая польза для заказчика или какой измеримый итог.'},
+      {keys:['подход','подходит','ваканси','рол','потому что'], tip:'Добавь блок «Почему я подхожу»: свяжи свой опыт с требованиями роли.'},
+      {keys:['подробнее','готов ответить','готова ответить','рассказать подробнее','что из этого'], tip:'В завершении задай встречный вопрос вроде «Что из этого рассказать подробнее?», чтобы вовлечь собеседника.'}
+    ];
+    const projectBlocks = [
+      {keys:['проект','област','банк','заказчик','dwh','интеграц'], tip:'В карточке проекта укажи проект или область задачи.'},
+      {keys:['роль','аналитик','разработ','тестир','тимлид'], tip:'Укажи свою роль на проекте отдельной фразой.'},
+      {keys:['стек','инструмент','sql','jira','oracle','python','confluence'], tip:'Добавь стек и инструменты, которыми реально пользовался(ась).'},
+      {keys:['задач','функционал','требован','загрузк','витрин'], tip:'Опиши задачи и функционал, с которыми работал(а).'},
+      {keys:['лично','отвечал','сделал','сделала','моя зона','вел'], tip:'Отдельно зафиксируй личный вклад: что делал(а) именно ты.'},
+      {keys:['результат','итог','удалось','приемк','снизил','запустил'], tip:'Заверши карточку результатом для бизнеса или системы.'},
+      {keys:['ваканси','подход','релевант','заказчик'], tip:'Добавь связь с вакансией: чем этот опыт полезен именно здесь.'}
+    ];
+
+    const state = {
+      role: 'entry',
+      task: null,
+      vacancyFiles: [],
+      resumeFiles: [],
+      mediaFiles: [],
+      scores: {},
+      answers: {},
+      answerTips: {},
+      consented: false,
+      board: loadBoard()
+    };
+
+    const el = id => document.getElementById(id);
+    const qa = (s,r=document)=>Array.from(r.querySelectorAll(s));
+    const esc = t => String(t||'').replace(/[&<>"]/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+    const norm = t => String(t||'').toLowerCase().replace(/ё/g,'е');
+    const words = t => (String(t||'').trim().match(/[а-яёa-z0-9-]{2,}/gi)||[]);
+    const clamp = s => Math.max(0, Math.min(10, Math.round(s)));
+    const scoreClass = s => s>=8?'high':s>=5?'mid':'low';
+    const scoreLabel = s => s>=8?'Зелёный уровень':s>=5?'Жёлтый уровень':'Красный уровень';
+
+    function toast(text){const t=el('toast');t.textContent=text;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700)}
+    function nowText(){return new Date().toLocaleString('ru-RU')}
+    function makeCode(){return 'Z-'+Math.random().toString(36).slice(2,8).toUpperCase()}
+
+    function loadTasks(){try{return JSON.parse(localStorage.getItem(STORAGE_TASKS)||'{}')}catch{return {}}}
+    function saveTask(task){const all=loadTasks();all[task.code]=task;localStorage.setItem(STORAGE_TASKS,JSON.stringify(all))}
+    function loadBoard(){try{return JSON.parse(localStorage.getItem(STORAGE_BOARD)||'[]')}catch{return []}}
+    function saveBoard(){localStorage.setItem(STORAGE_BOARD,JSON.stringify(state.board))}
+    function loadConsentLog(){try{return JSON.parse(localStorage.getItem(STORAGE_CONSENT)||'[]')}catch{return []}}
+    function saveConsentLog(list){localStorage.setItem(STORAGE_CONSENT,JSON.stringify(list))}
+    function renderConsentLog(){
+      const box=el('consentLogBox'); if(!box) return;
+      const list=loadConsentLog();
+      if(!list.length){box.textContent='Пока записей о согласии нет.';return}
+      box.innerHTML=list.slice(0,8).map(r=>`<div class="chip" style="display:block;margin-bottom:6px">Дата: <b>${esc(r.date)}</b> · Время: <b>${esc(r.time)}</b> · Код: <b>${esc(r.code)}</b> · Кто: <b>${esc(r.who)}</b></div>`).join('');
+    }
+    function recordConsentToTable(task){
+      const now=new Date();
+      const date=now.toLocaleDateString('ru-RU');
+      const time=now.toLocaleTimeString('ru-RU');
+      const at=nowText();
+      const who=task.email||('код '+task.code);
+      const row={date, time, at, code:task.code, who, email:task.email||'', role:task.role||'', source:'employee_checkbox'};
+      const list=loadConsentLog().filter(r=>!(r.code===task.code && r.who===who));
+      list.unshift(row);
+      saveConsentLog(list.slice(0,100));
+      // демо-имитация отправки в Яндекс.Таблицу отдела обучения
+      console.info('[Yandex Table demo] consent row', row);
+      upsertBoard({code:task.code, role:task.role, consent:true, consentAt:at});
+      renderConsentLog();
+      return row;
+    }
+
+    function setRole(role){
+      state.role = role;
+      document.body.classList.remove('role-entry','role-manager','role-employee');
+      document.body.classList.add(role==='entry'?'role-entry':role==='manager'?'role-manager':'role-employee');
+      el('entry').classList.toggle('active', role==='entry');
+      el('navManager').classList.toggle('hidden', role!=='manager');
+      el('navEmployee').classList.toggle('hidden', role!=='employee');
+      el('rolePill').textContent = role==='manager'?'Рес. менеджер / Куратор':role==='employee'?'сотрудник':'выбор роли';
+      el('heroText').textContent = role==='manager'
+        ? 'Ты задаёшь критерии и отправляешь ссылку сотруднику. На табло видны только коды ссылок и статусы.'
+        : role==='employee'
+          ? 'Ты входишь по коду ссылки, подтверждаешь согласие и отрабатываешь самопрезентацию и вопросы.'
+          : 'Выбери, кто ты: Рес. менеджер / Куратор задаёт задание, сотрудник проходит подготовку по своей ссылке.';
+      if (role==='manager') openTab('manager');
+      if (role==='employee') openTab('employeeEnter');
+      if (role==='entry'){qa('.panel').forEach(p=>p.classList.remove('active'));el('entry').classList.add('active')}
+    }
+
+    function openTab(tab){
+      const nav = state.role==='manager' ? el('navManager') : el('navEmployee');
+      qa('.tab', nav).forEach(b => b.classList.toggle('active', b.dataset.tab===tab));
+      qa('.panel').forEach(p => p.classList.toggle('active', p.id===tab));
+      if (tab==='board') renderBoard();
+      if (tab==='training') renderEmployeeQuestions();
+    }
+
+    function renderFileList(type, listId){
+      const files = state[type]||[];
+      el(listId).innerHTML = files.length
+        ? files.map((f,i)=>`<span class="file-chip"><span>${esc(f.name)}</span><button class="file-remove" type="button" data-type="${type}" data-list="${listId}" data-i="${i}">Удалить</button></span>`).join('')
+        : `<span class="mini">${type==='mediaFiles'?'Видео или аудио пока не прикреплены.':'Файлы пока не прикреплены.'}</span>`;
+      qa('.file-remove', el(listId)).forEach(btn=>btn.addEventListener('click',()=>{
+        state[btn.dataset.type].splice(Number(btn.dataset.i),1);
+        renderFileList(btn.dataset.type, btn.dataset.list);
+      }));
+    }
+    function captureFiles(inputId,type,listId){
+      state[type]=Array.from(el(inputId).files||[]).map(f=>({name:f.name,size:f.size}));
+      renderFileList(type,listId); toast('Файл прикреплён');
+    }
+
+    function filteredQuestions(){
+      const block=el('questionBlock').value;
+      return block==='Все блоки'?allQuestions:allQuestions.filter(q=>q.block===block);
+    }
+    function selectedQuestions(){
+      const ids=qa('#questionChecks input:checked').map(i=>i.value);
+      return allQuestions.filter(q=>ids.includes(q.id));
+    }
+    function updateSelectedCount(){
+      el('selectedCountChip').innerHTML=`<span class="chip">Выбрано: ${selectedQuestions().length}</span>`;
+      qa('#questionChecks .q-item').forEach(item=>item.classList.toggle('required', item.querySelector('input').checked));
+    }
+    function renderQuestionChecks(){
+      const selectedIds=new Set(qa('#questionChecks input:checked').map(i=>i.value));
+      if(!selectedIds.size){['q1','q3','q6'].forEach(id=>selectedIds.add(id))}
+      el('questionChecks').innerHTML=filteredQuestions().map(q=>`
+        <label class="q-item ${selectedIds.has(q.id)?'required':''}">
+          <input type="checkbox" value="${q.id}" ${selectedIds.has(q.id)?'checked':''}>
+          <span><b>${esc(q.text)}</b><br><span class="mini">${esc(q.block)}</span></span>
+        </label>`).join('');
+      qa('#questionChecks input').forEach(i=>i.addEventListener('change', updateSelectedCount));
+      updateSelectedCount();
+    }
+
+    function upsertBoard(patch){
+      let row=state.board.find(r=>r.code===patch.code);
+      if(!row){row={code:patch.code,role:patch.role||'',sent:false,opened:false,consent:false,consentAt:null,finished:false,avg:null,updatedAt:nowText()};state.board.unshift(row)}
+      Object.assign(row, patch, {updatedAt:nowText()});
+      saveBoard();
+      renderBoard();
+    }
+
+    function renderBoard(){
+      if(!state.board.length){el('boardBody').innerHTML='<tr><td colspan="8" class="mini">Пока нет заданий.</td></tr>';return}
+      el('boardBody').innerHTML=state.board.map(r=>`
+        <tr>
+          <td><b>${esc(r.code)}</b></td>
+          <td>${esc(r.role||'—')}</td>
+          <td>${r.sent?'Да':'Нет'}</td>
+          <td>${r.opened?'Да':'Нет'}</td>
+          <td>${r.consent?(esc(r.consentAt||'Да')):'Нет'}</td>
+          <td>${r.finished?'Да':'Нет'}</td>
+          <td>${r.avg!=null?r.avg+'/10':'—'}</td>
+          <td>${esc(r.updatedAt||'—')}</td>
+        </tr>`).join('');
+    }
+
+    function sendLink(){
+      const email=el('email').value.trim();
+      const selected=selectedQuestions();
+      if(!email.includes('@')){toast('Укажи корп. почту');return}
+      if(!selected.length){toast('Отметь вопросы');return}
+      const code=makeCode();
+      const task={
+        code, email,
+        link:`https://company.example/training/${code}`,
+        role:el('role').value, level:el('level').value,
+        date:el('date').value||'не указана',
+        vacancy:el('vacancy').value.trim(),
+        customerInfo:el('customerInfo').value.trim(),
+        vacancyFiles:[...state.vacancyFiles],
+        resumeFiles:[...state.resumeFiles],
+        selected
+      };
+      saveTask(task);
+      upsertBoard({code, role:task.role, sent:true, opened:false, finished:false, avg:null});
+      el('managerResult').classList.remove('hidden');
+      el('managerResult').innerHTML=`<b>Ссылка отправлена сотруднику</b><br>Код задания: <b>${esc(code)}</b><br>Обязательных вопросов: ${selected.length}`;
+      el('mailPreview').textContent=`Кому: ${email}
+Тема: Подготовка к собеседованию · задание ${code}
+
+Привет!
+
+Для тебя подготовлено задание по подготовке к интервью.
+
+Профиль: ${task.role}, ${task.level}
+Дата интервью: ${task.date}
+Обязательных вопросов: ${selected.length}
+
+Откройте ссылку:
+${task.link}
+
+Или введите код задания на платформе: ${code}
+
+Согласие на обработку данных подтверждаешь сам(а) при входе.
+
+NextGen EDU`;
+      el('copyCodeBtn').disabled=false;
+      el('copyCodeBtn').onclick=async()=>{try{await navigator.clipboard.writeText(code);toast('Код скопирован')}catch{toast(code)}};
+      toast('Ссылка отправлена');
+      openTab('mail');
+    }
+
+    function openTaskByCode(){
+      const code=el('taskCodeInput').value.trim().toUpperCase();
+      const task=loadTasks()[code];
+      if(!task){
+        el('employeeEnterMsg').classList.remove('hidden');
+        el('employeeEnterMsg').textContent='Задание с таким кодом не найдено. Сначала Рес. менеджер / Куратор должен отправить ссылку.';
+        return;
+      }
+      state.task=task;
+      state.consented=false;
+      state.answers={};
+      state.scores={};
+      state.answerTips={};
+      state.mediaFiles=[];
+      upsertBoard({code:task.code, role:task.role, opened:true});
+      el('employeeEnterMsg').classList.add('hidden');
+      el('consentBox').classList.remove('hidden');
+      el('storyFields').classList.add('hidden');
+      el('consent').checked=false;
+      el('consentStatus').textContent='Согласие пока не подтверждено.';
+      el('taskMetaStory').textContent=`Задание ${task.code} · ${task.role} · интервью: ${task.date}`;
+      el('trainingMeta').textContent=`Задание ${task.code} · обязательных вопросов: ${task.selected.length}`;
+      el('selfStory').value=''; el('projectStory').value=''; el('behaviorNotes').value='';
+      renderFileList('mediaFiles','mediaFileList');
+      renderEmployeeQuestions();
+      toast('Задание открыто');
+      openTab('story');
+    }
+
+    function onConsentChange(){
+      state.consented=el('consent').checked;
+      if(state.consented && state.task){
+        const row=recordConsentToTable(state.task);
+        el('consentStatus').innerHTML=`Согласие подтверждено.<br>В корп. Яндекс.Таблицу записано: <b>${esc(row.date)}</b>, <b>${esc(row.time)}</b>, кто: <b>${esc(row.who)}</b>, код: <b>${esc(row.code)}</b>.`;
+        toast('Согласие сохранено в таблицу');
+      } else {
+        el('consentStatus').textContent='Согласие пока не подтверждено.';
+      }
+      el('storyFields').classList.toggle('hidden', !state.consented);
+    }
+
+    function isGibberish(text){
+      const t=norm(text).trim();
+      const w=words(t);
+      if(w.length<5) return {bad:true, soft:true, reason:'Ответ слишком короткий и не раскрывает тему.'};
+      const letters=(t.match(/[а-яa-z]/gi)||[]).length;
+      if(letters/Math.max(t.length,1)<0.55) return {bad:true, soft:false, reason:'В ответе мало нормальных слов, похоже на набор символов.'};
+      if(/(.)\1{4,}/.test(t)) return {bad:true, soft:false, reason:'В ответе есть бессмысленный повтор символов.'};
+      if(/тра\s*ля|ля\s*ля|asdf|qwer|йцукен|фыва|xxx|тест тест/.test(t)) return {bad:true, soft:false, reason:'Ответ выглядит как отписка или набор слов без смысла.'};
+      if(/^(ничем|нет|не знаю|хз|ок|нормально|легко|просто)[\s.!]*$/i.test(t)) return {bad:true, soft:true, reason:'Ответ слишком общий и не объясняет суть.'};
+      const withVowels=w.filter(x=>/[аеёиоуыэюяaeiouy]/i.test(x));
+      if(withVowels.length<Math.max(3, Math.floor(w.length*0.45))) return {bad:true, soft:false, reason:'Слова в ответе похожи на случайный набор букв.'};
+      const unique=new Set(w);
+      if(unique.size<=2) return {bad:true, soft:true, reason:'В ответе почти нет разных слов.'};
+      return {bad:false, soft:false};
+    }
+
+    function hasAny(text, keys){return keys.some(k=>text.includes(norm(k)))}
+    function asSentence(s){
+      const t=String(s||'').trim().replace(/\s+/g,' ');
+      if(!t) return t;
+      return /[.!?…]$/.test(t)?t:(t+'.');
+    }
+    function pushUnique(arr, msg){const m=asSentence(msg); if(m && !arr.includes(m)) arr.push(m)}
+
+    function countNeedHits(question, lower){
+      if(!question) return 0;
+      if(question.needGroups?.length) return question.needGroups.filter(g=>hasAny(lower,g)).length;
+      return (question.need||[]).filter(k=>lower.includes(norm(k))).length;
+    }
+
+    function exampleForAnswer(question, lower){
+      if(!question) return '';
+      if(question.id==='q1'){
+        if(hasAny(lower,['удал','папк','файл','документ','случайн','корзин'])){
+          return 'Пример сильного ответа под твой кейс: «Перед отчётом заказчику я случайно удалила папку с документами. Сразу проверила корзину и бэкап, восстановила файлы, сверила комплект и предупредила руководителя. Итог: отчёт сдали в срок, а я добавила чек-лист и правило хранить копию перед сдачей».';
+        }
+        if(hasAny(lower,['прод','упал','сбой','релиз','сервис'])) return question.example;
+        return 'Пример сильного ответа: «Была сложная задача с жёстким сроком. Я разобрала причину, предложила вариант, согласовала с заказчиком и довела до результата. Итог: риск сняли, повторной ошибки не было».';
+      }
+      return question.example||'';
+    }
+
+    function buildQuestionTips(question, lower){
+      const tips=[];
+      if(!question) return tips;
+      (question.miss||[]).forEach(item=>{
+        if(!hasAny(lower, item.k)) pushUnique(tips, item.tip);
+      });
+      // Если проблема уже названа, не советуем «начните с проблемы» повторно — это делает miss-логика;
+      // для негативного кейса без решения усиливаем предметные подсказки.
+      if(question.id==='q1'){
+        const hasProblem=hasAny(lower,['проблем','ошибк','удал','случайн','упал','сбой','потеря','инцидент']);
+        const hasFix=hasAny(lower,['восстанов','бэкап','backup','исправил','проверил','сообщил','откат','нашел','поднял']);
+        const hasResult=hasAny(lower,['результат','итог','удалось','сдал','сдала','срок','повторов']);
+        if(hasProblem && !hasFix) pushUnique(tips,'Заказчику важно услышать цепочку после ошибки: что ты проверил(а), как восстановил(а) и кого предупредил(а).');
+        if(hasProblem && !hasResult) pushUnique(tips,'Переведи негатив в позитив: чем закончилось для заказчика и какой предохранитель ты внедрил(а) на будущее.');
+      }
+      const ex=exampleForAnswer(question, lower);
+      if(ex && tips.length){
+        const head=tips.filter(t=>t!==asSentence(ex)).slice(0,3).map(asSentence);
+        head.push(asSentence(ex));
+        return head;
+      }
+      return tips.slice(0,4);
+    }
+
+    function analyzeBehavior(notes){
+      const lower=norm(notes||'');
+      const issues=[]; const tips=[]; const strengths=[];
+      if(!lower.trim()){
+        tips.push('В заметках по поведению отметь зрительный контакт, темп речи, паузы и уверенность — по методичке это отдельный критерий подачи.');
+        return {issues, tips, strengths};
+      }
+      if(hasAny(lower,['камер','глаз','зрительн','смотрит в сторону','по сторонам'])){
+        if(hasAny(lower,['не смотр','по сторонам','вниз','в пол'])) pushUnique(issues,'По зрительному контакту есть риск: на онлайн-встрече лучше смотреть в камеру, а не по сторонам.');
+        else strengths.push('В заметках есть акцент на зрительный контакт — это плюс к подаче.');
+      } else tips.push('Добавь про зрительный контакт: смотри в камеру онлайн или на собеседника офлайн.');
+      if(hasAny(lower,['быстр','тарат','тороп'])) pushUnique(issues,'Темп речи слишком быстрый для слушателя: говори размеренно и с паузами на ключевых мыслях.');
+      if(hasAny(lower,['монотон','тихо','невнятно'])) pushUnique(issues,'Речь звучит монотонно или неуверенно: добавь интонацию и более чёткую артикуляцию.');
+      if(hasAny(lower,['пауз','молч','ступор'])) tips.push('Если нужна пауза, скажи вслух, что возьмёшь 10–20 секунд подумать, и рассуждай по теме, а не молчи.');
+      if(hasAny(lower,['уверен','чётк','спокойн','интонац'])) strengths.push('По подаче отмечены уверенность или ясность речи.');
+      return {issues, tips, strengths};
+    }
+
+    function analyzeText(text, type='answer', question=null, extra={}){
+      const raw=String(text||'');
+      const lower=norm(raw);
+      const wc=words(raw).length;
+      const tips=[];
+      const issues=[]; const strengths=[];
+      if(!raw.trim()){
+        const emptyTips=buildQuestionTips(question, '');
+        return {score:0, issues:[asSentence('Ответ пустой')], strengths:[], tips: emptyTips.length?emptyTips:[asSentence('Напиши ответ по сути вопроса своими словами и с коротким примером из опыта')], critical:true};
+      }
+
+      const junk=isGibberish(raw);
+      // Жёсткий мусор - сразу стоп; короткое/общее для self/project пропускаем в структурную проверку
+      if(junk.bad && !junk.soft){
+        const topicTips=buildQuestionTips(question, lower);
+        return {
+          score:1,
+          issues:[asSentence(junk.reason)],
+          strengths:[],
+          tips: topicTips.length?topicTips:[asSentence('Нужен связный ответ по сути: что произошло, что сделал(а) ты и чем закончилось')],
+          critical:true
+        };
+      }
+      if(junk.bad && junk.soft && type==='answer'){
+        const topicTips=buildQuestionTips(question, lower);
+        if(question?.id==='q6' && /ничем|нет разниц/.test(lower)){
+          topicTips.unshift('Смысл неверный: WHERE фильтрует строки до группировки, а HAVING — уже группы после агрегации.');
+        }
+        if(question?.id==='q3' && /^(легко|просто)/.test(lower)){
+          topicTips.unshift('Слова «легко/просто» без шагов не считаются ответом: опиши процесс сбора и фиксации требований.');
+        }
+        return {
+          score:1,
+          issues:[asSentence(junk.reason)],
+          strengths:[],
+          tips: topicTips.map(asSentence).slice(0,4),
+          critical:true
+        };
+      }
+
+      let score = type==='self'?8: type==='project'?8: 7;
+      if(junk.bad && junk.soft){ score=3; pushUnique(issues, junk.reason); }
+
+      if(type==='self'){
+        // Методичка: самопрезентация 2–3 минуты, лаконично, по структуре
+        if(wc<55){score-=3; pushUnique(issues,'По объёму рассказ короче ориентира 2–3 минуты, поэтому заказчику сложно оценить твой опыт.');}
+        else if(wc<90){score-=1; pushUnique(issues,'Объём близок к норме, но ещё можно чуть яснее раскрыть личный вклад и результат.');}
+        else if(wc>220){score-=1; pushUnique(issues,'Рассказ слишком длинный и рискует уйти в лишние детали: оставь верхний уровень и пространство для вопросов.');}
+        else strengths.push('Объём самопрезентации близок к формату 2–3 минуты.');
+
+        let missing=0;
+        selfBlocks.forEach(b=>{
+          if(!hasAny(lower,b.keys)){ missing++; pushUnique(tips,b.tip); }
+        });
+        if(missing>=4){score-=2; pushUnique(issues,'В самопрезентации не хватает нескольких обязательных блоков структуры из методички.');}
+        else if(missing<=2) strengths.push('Базовая структура рассказа в целом прослеживается.');
+
+        if(/\bмы\b/.test(lower) && !hasAny(lower,['лично','я отвечал','я отвечала','я сделал','я сделала','моя зона','вел блок'])){
+          score-=1; pushUnique(issues,'В рассказе много «мы» и мало «я», а заказчик хочет услышать твой личный вклад.');
+        }
+        if(hasAny(lower,['не получилось','провалил','уволили','плохой опыт','ненавижу']) && !hasAny(lower,['но мы','но я','в итоге','решили','исправили'])){
+          score-=1; pushUnique(issues,'Негативный опыт лучше переводить в позитивный лад: ошибка → твои шаги → итоговый результат.');
+        }
+
+        const beh=analyzeBehavior(extra.behavior||'');
+        beh.issues.forEach(x=>pushUnique(issues,x));
+        beh.tips.forEach(x=>pushUnique(tips,x));
+        beh.strengths.forEach(x=>pushUnique(strengths,x));
+        if(beh.issues.length) score-=Math.min(2, beh.issues.length);
+
+      } else if(type==='project'){
+        // Методичка: карточка проекта
+        let missing=0;
+        projectBlocks.forEach(b=>{
+          if(!hasAny(lower,b.keys)){ missing++; score-=1; pushUnique(issues,b.tip); }
+        });
+        if(missing===0) strengths.push('Карточка проекта закрывает основные блоки методички.');
+        if(wc<25){score-=2; pushUnique(issues,'Карточка слишком короткая: на её основе сложно рассказывать своими словами на интервью.');}
+        tips.push('Используй карточку как опору, но на встрече рассказывай своими словами, а не читай текст дословно.');
+
+      } else {
+        if(wc<12){score-=3; pushUnique(issues,'Ответ слишком короткий для интервью: раскрой ход мысли и приведи пример.');}
+        else if(wc<20){score-=1; pushUnique(issues,'Ответ можно усилить конкретным примером из твоего опыта.');}
+        else strengths.push('Длина ответа достаточна, чтобы раскрыть мысль.');
+
+        const topicTips=buildQuestionTips(question, lower);
+        topicTips.forEach(x=>pushUnique(tips,x));
+
+        if(question?.need?.length || question?.needGroups?.length){
+          let hit=countNeedHits(question, lower);
+          const needTotal=question.needGroups?.length || question.need.length;
+          // Если сложная ситуация уже названа, не говорим абстрактно «мимо темы»
+          if(question.id==='q1' && hit===0 && hasAny(lower,['удал','случайн','ошибк','упал','сбой','потеря','сложн','файл','папк','документ'])) hit=1;
+          if(hit===0){
+            score-=3;
+            pushUnique(issues, question.id==='q1'
+              ? 'Пока не собрана полная история сложной задачи: напиши проблему, свои действия и итог для заказчика.'
+              : 'Пока ответ не раскрывает суть вопроса «'+question.text+'»: напиши ответ по теме своими словами.');
+          } else if(hit < Math.ceil(needTotal*0.67)){
+            score-=1;
+            pushUnique(issues, question.id==='q1'
+              ? 'Ситуацию ты уже обозначил(а), но для заказчика не хватает твоих действий и итога.'
+              : 'Тема затронута частично: не хватает ключевых пояснений по сути.');
+          } else strengths.push('Ответ попадает в тему вопроса.');
+        }
+
+        if(question?.id==='q1'){
+          if(/\bмы\b/.test(lower) && !hasAny(lower,['я ','лично','сделал','сделала','разобрал','проверил','удалил','удалила'])){
+            score-=2; pushUnique(issues,'В ответе много «мы» и мало «я»: отдельно скажи, что сделал(а) именно ты.');
+          }
+          const unresolved=/не\s+(поднял|починил|нашел|смог|восстанов)|так и не/.test(lower);
+          const resolved=hasAny(lower,['починил','нашел','нашла','откат','результат','итог','удалось','восстанов','сдал','сдала']) && !unresolved;
+          const hasCrisis=hasAny(lower,['упал','сбой','ошибк','инцидент','удал','случайн','потеря','файл']);
+          if(hasCrisis && !resolved){
+            pushUnique(issues,'Ты описал(а) сложную ситуацию, но остановился(ась) на проблеме: заказчик ждёт твои действия и положительный итог.');
+          }
+          if(hasAny(lower,['удал','случайн','ошиб','потеря']) && !hasAny(lower,['восстанов','бэкап','backup','исправил','проверил','сообщил'])){
+            score-=1;
+            pushUnique(issues,'Сейчас ответ звучит как признание ошибки без решения — на интервью это риск, если не показать, как ты её закрыл(а).');
+          }
+        }
+        if(question?.id==='q2' && hasAny(lower,['не знаю','хз']) && !hasAny(lower,['похож','предполож','провер','уточн','рассужд'])){
+          score-=2; pushUnique(issues,'Одной фразы «не знаю» мало: рассуждай вслух и покажи, как будешь искать ответ.');
+          tips.push('Пример сильного хода: честно обозначь границу опыта, сравни с похожим инструментом и скажи, где проверишь факты.');
+        }
+        if(question?.id==='q3' && hasAny(lower,['легко','просто','обычн']) && wc<25){
+          score=Math.min(score,2);
+          pushUnique(issues,'Слова «легко/просто» без шагов не считаются ответом: опиши свой процесс сбора и фиксации требований.');
+        }
+        if(question?.id==='q6'){
+          if(/ничем|нет разниц/.test(lower) && !hasAny(lower,['групп','having','where'])){
+            score=Math.min(score,1);
+            pushUnique(issues,'Смысл неверный: WHERE фильтрует строки до группировки, а HAVING — уже группы после агрегации.');
+          }
+        }
+        if(!hasAny(lower,['потому','например','в итоге','поэтому','сначала']) && wc>=20){
+          tips.push('Строй ответ с точки зрения собеседника: коротко по сути, затем пример, затем твой вклад или вывод.');
+        }
+      }
+
+      const strong=strongWords.filter(w=>lower.includes(w));
+      if(type!=='answer' || question?.id==='q1' || question?.id==='q2'){
+        if(strong.length>=2 || (question?.id==='q1' && hasAny(lower,['восстанов','проверил','сообщил','исправил']) && hasAny(lower,['результат','итог','сдал','сдала']))){
+          strengths.push('В тексте слышны личный вклад и/или результат.');
+        } else if(type!=='answer'){
+          score-=2; pushUnique(issues,'Слабо виден личный вклад: добавь, за что отвечал(а) именно ты и какой получил(а) итог.');
+        } else if(question?.id==='q1'){
+          if(hasAny(lower,['удал','случайн','ошиб']) && !hasAny(lower,['восстанов','проверил','сообщил','исправил'])){
+            // уже покрыто замечанием про ошибку без решения
+          } else {
+            score-=2; pushUnique(issues,'Слабо виден личный вклад в решение: добавь, что сделал(а) именно ты после проблемы и какой получил(а) итог.');
+          }
+        } else if(question?.id==='q2'){
+          score-=1; pushUnique(issues,'Добавь, как именно ты будешь искать ответ: свои шаги, а не общая фраза.');
+        }
+      }
+
+      const bad=weakWords.filter(w=>lower.includes(w));
+      if(bad.length){
+        score-=Math.min(3,bad.length);
+        pushUnique(issues,'Есть слабые формулировки из методички ('+bad.slice(0,4).join(', ')+') — замените их на «отвечал за», «вел блок», «на моей стороне было».');
+      } else if(type!=='answer') strengths.push('Явных слабых формулировок из списка риска не видно.');
+
+      const vac=(state.task?.vacancy||'')+' '+(state.task?.vacancyFiles||[]).map(f=>f.name).join(' ');
+      const keys=(norm(vac).match(/[а-яa-z0-9+#-]{4,}/gi)||[]).filter(k=>!['нужен','файл','docx','pdf','jpeg','png','xlsx','нужна'].includes(k));
+      const matched=[...new Set(keys.filter(k=>lower.includes(k)))].slice(0,4);
+      if(type!=='answer'){
+        if(keys.length && !matched.length){score-=1; pushUnique(issues,'Мало явной связи с требованиями вакансии: назови 1–2 совпадения твоего опыта с запросом заказчика.');}
+        else if(matched.length) strengths.push('Есть связь с вакансией: '+matched.join(', ')+'.');
+      }
+
+      if(state.mediaFiles.length && type==='self') strengths.push('Видео или аудио запись прикреплена.');
+      if(!tips.length){
+        const volumeGap=issues.some(i=>/2–3 минут|2-3 минут|слишком длинный/.test(i));
+        if(type==='self' && volumeGap) tips.push('По объёму не хватает: добавь один развёрнутый пример с личным вкладом и результатом, чтобы уверенно занять 2–3 минуты.');
+        else if(type==='self' && score>=7) tips.push('Структура уже хорошая: оставь в конце вопрос «Что из этого рассказать подробнее?» и не читай текст дословно.');
+        else if(type==='self') tips.push('Расширь самопрезентацию по блокам методички: кто я, опыт, личный вклад, инструменты, результат, почему подхожу.');
+        else if(type==='project') tips.push('Дополни карточку проекта до полного набора: роль, стек, задачи, личный вклад, результат и связь с вакансией.');
+        else if(score>=6 || issues.some(i=>/пример/.test(i))) tips.push('Ответ уже по теме: добавь один короткий личный пример, чтобы звучать убедительнее для заказчика.');
+        else tips.push('Добавь конкретику одним блоком: что делал(а) ты, какими инструментами и чем закончилось.');
+      }
+      return {
+        score:clamp(score),
+        issues:issues.map(asSentence).slice(0,6),
+        strengths:strengths.map(asSentence).slice(0,5),
+        tips:tips.map(asSentence).slice(0,4),
+        critical:score<5
+      };
+    }
+
+    function renderAnalysis(title, result){
+      const cls=scoreClass(result.score);
+      el('storyResult').innerHTML=`<h3>${esc(title)}</h3><div class="score ${cls}">${result.score}/10</div><span class="badge ${cls}">${scoreLabel(result.score)}</span><div class="meter ${cls}"><div style="width:${result.score*10}%"></div></div>
+        <h3 style="margin-top:8px">Что хорошо</h3>${result.strengths.length?result.strengths.map(x=>`<div class="good-item">${esc(x)}</div>`).join(''):'<div class="tip">Сильные места пока не найдены.</div>'}
+        <h3 style="margin-top:10px">Что улучшить</h3>${result.issues.length?result.issues.map(x=>`<div class="issue ${result.critical?'critical':''}">${esc(x)}</div>`).join(''):'<div class="good-item">Критичных замечаний нет.</div>'}
+        <h3 style="margin-top:10px">Подсказки</h3>${result.tips.map(x=>`<div class="tip">${esc(x)}</div>`).join('')}`;
+    }
+
+    function analyzeSelf(){
+      if(!state.task){toast('Сначала войди по коду');return}
+      if(!state.consented){toast('Сначала подтверди согласие');return}
+      if(state.mediaFiles.length && !el('selfStory').value.trim()){
+        el('storyResult').innerHTML=`<h3>Видео / аудио прикреплено</h3><div class="tip">Запись есть. Пока нет текстовой расшифровки — полную оценку речи дать нельзя. Добавь расшифровку или краткий текст ответа.</div><div class="issue">Без текста оценка содержимого пока 0/10.</div>`;
+        state.scores.self=0;
+        return;
+      }
+      const r=analyzeText(el('selfStory').value,'self', null, {behavior: el('behaviorNotes').value});
+      state.scores.self=r.score; renderAnalysis('Оценка самопрезентации', r); toast('Проверка: '+r.score+'/10');
+    }
+    function analyzeProject(){
+      if(!state.consented){toast('Сначала подтверди согласие');return}
+      const r=analyzeText(el('projectStory').value,'project', null, {behavior: el('behaviorNotes').value});
+      state.scores.project=r.score; renderAnalysis('Оценка рассказа о проекте', r); toast('Проверка: '+r.score+'/10');
+    }
+
+    function renderEmployeeQuestions(){
+      if(!state.task){el('employeeQuestions').innerHTML='<div class="mini">Сначала войдите по коду задания.</div>';return}
+      el('employeeQuestions').innerHTML=state.task.selected.map(q=>{
+        const sc=state.scores[q.id];
+        return `<div class="q-item required" style="flex-direction:column;align-items:stretch">
+          <div><span class="badge">${esc(q.block)}</span><div style="margin-top:6px"><b>${esc(q.text)}</b></div></div>
+          <textarea data-qid="${q.id}" placeholder="Напиши содержательный ответ..." style="margin-top:8px;min-height:70px">${esc(state.answers[q.id]||'')}</textarea>
+          <div class="actions">
+            <button class="btn secondary eval-one" data-qid="${q.id}">Оценить ответ</button>
+            ${sc!=null?`<span class="badge ${scoreClass(sc)}">${sc}/10 · ${scoreLabel(sc)}</span>`:''}
+          </div>
+        </div>`}).join('');
+      qa('#employeeQuestions textarea').forEach(ta=>ta.addEventListener('input',()=>{state.answers[ta.dataset.qid]=ta.value;updateTrainingSummary()}));
+      qa('.eval-one').forEach(btn=>btn.addEventListener('click',()=>{
+        const id=btn.dataset.qid;
+        const q=state.task.selected.find(x=>x.id===id);
+        const r=analyzeText(state.answers[id]||'','answer',q);
+        state.scores[id]=r.score;
+        state.answerTips[id]=r;
+        el('lastAnswerTips').innerHTML=`<h3>Разбор последнего ответа</h3>${r.issues.map(x=>`<div class="issue ${r.critical?'critical':''}">${esc(x)}</div>`).join('')}${r.tips.slice(0,4).map(x=>`<div class="tip">${esc(x)}</div>`).join('')}`;
+        renderEmployeeQuestions();
+        toast('Оценка: '+r.score+'/10');
+      }));
+      updateTrainingSummary();
+    }
+
+    function updateTrainingSummary(){
+      if(!state.task){el('trainingSummary').textContent='Пока нет ответов.';return}
+      const ids=state.task.selected.map(q=>q.id);
+      const filled=ids.filter(id=>(state.answers[id]||'').trim()).length;
+      const scored=ids.map(id=>state.scores[id]).filter(v=>typeof v==='number');
+      const avg=scored.length?Math.round(scored.reduce((a,b)=>a+b,0)/scored.length):null;
+      el('trainingSummary').innerHTML=`<div class="chip-row">
+        <span class="chip">Вопросов: ${ids.length}</span>
+        <span class="chip">Заполнено: ${filled}</span>
+        <span class="chip">Оценено: ${scored.length}</span>
+        ${avg!=null?`<span class="chip">Средняя: ${avg}/10</span>`:''}
+      </div>`;
+      if(avg!=null) upsertBoard({code:state.task.code, avg});
+    }
+
+    function finishTraining(){
+      if(!state.task){toast('Сначала войди по коду');return}
+      if(!state.consented){toast('Сначала подтверди согласие');openTab('story');return}
+      const empty=state.task.selected.some(q=>!(state.answers[q.id]||'').trim());
+      if(empty){toast('Ответь на все обязательные вопросы');return}
+      const scored=state.task.selected.map(q=>state.scores[q.id]).filter(v=>typeof v==='number');
+      if(scored.length<state.task.selected.length){toast('Сначала оцени все ответы');return}
+      const avg=Math.round(scored.reduce((a,b)=>a+b,0)/scored.length);
+      upsertBoard({code:state.task.code, finished:true, avg});
+      el('finishResult').classList.remove('hidden');
+      el('finishResult').innerHTML=`<b>Подготовка завершена</b><br>Средний балл по вопросам: ${avg}/10`;
+      buildReport(); openTab('report'); toast('Готово');
+    }
+
+    function buildReport(){
+      if(!state.task){el('reportText').textContent='Нет открытого задания.';return}
+      const answerScores=state.task.selected.map(q=>state.scores[q.id]).filter(v=>typeof v==='number');
+      const all=[state.scores.self,state.scores.project,...answerScores].filter(v=>typeof v==='number');
+      const avg=all.length?Math.round(all.reduce((a,b)=>a+b,0)/all.length):0;
+      el('reportText').textContent=`NextGen · Подготовка к собеседованию
+
+Код задания: ${state.task.code}
+Профиль: ${state.task.role}, ${state.task.level}
+Дата интервью: ${state.task.date}
+Согласие: ${state.consented?'подтверждено':'не подтверждено'}${(()=>{const last=loadConsentLog().find(r=>r.code===state.task.code);return last?` · ${last.date} ${last.time} · кто: ${last.who}`:''})()}
+
+Итоговая готовность: ${all.length?avg+'/10 · '+scoreLabel(avg):'оценок пока нет'}
+
+Оценки:
+- Видео / аудио: ${state.mediaFiles.length?'файл прикреплён':'файл не прикреплён'}
+- Текстовая расшифровка: ${state.scores.self??'не проверялась'}
+- Карточка проекта: ${state.scores.project??'не проверялся'}
+- Обязательные вопросы: ${answerScores.length?Math.round(answerScores.reduce((a,b)=>a+b,0)/answerScores.length)+'/10':'не проверялись'}
+
+Что повторить:
+- Самопрезентация на 2–3 минуты
+- Личный вклад и результат
+- Обязательные вопросы без отписок`;
+    }
+
+    function setup(){
+      el('enterManager').addEventListener('click',()=>setRole('manager'));
+      el('enterEmployee').addEventListener('click',()=>setRole('employee'));
+      qa('[data-go-role]').forEach(b=>b.addEventListener('click',()=>setRole(b.dataset.goRole)));
+      qa('#navManager .tab[data-tab], #navEmployee .tab[data-tab]').forEach(b=>b.addEventListener('click',()=>openTab(b.dataset.tab)));
+      el('vacancyFiles').addEventListener('change',()=>captureFiles('vacancyFiles','vacancyFiles','vacancyFileList'));
+      el('resumeFiles').addEventListener('change',()=>captureFiles('resumeFiles','resumeFiles','resumeFileList'));
+      el('mediaFiles').addEventListener('change',()=>captureFiles('mediaFiles','mediaFiles','mediaFileList'));
+      el('questionBlock').addEventListener('change', renderQuestionChecks);
+      el('sendLink').addEventListener('click', sendLink);
+      el('openTaskBtn').addEventListener('click', openTaskByCode);
+      el('consent').addEventListener('change', onConsentChange);
+      el('analyzeSelf').addEventListener('click', analyzeSelf);
+      el('analyzeProject').addEventListener('click', analyzeProject);
+      el('finishTraining').addEventListener('click', finishTraining);
+      el('buildReport').addEventListener('click',()=>{buildReport();toast('Отчёт собран')});
+      const d=new Date(); d.setDate(d.getDate()+7); el('date').value=d.toISOString().slice(0,10);
+      renderQuestionChecks();
+      renderFileList('vacancyFiles','vacancyFileList');
+      renderFileList('resumeFiles','resumeFileList');
+      renderFileList('mediaFiles','mediaFileList');
+      renderBoard();
+      renderConsentLog();
+      setRole('entry');
+    }
+    setup();
+  </script>
+</body>
+</html>
