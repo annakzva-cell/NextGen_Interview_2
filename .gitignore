@@ -1,2 +1,10 @@
-.env
-.env.example
+﻿.env
+.env.*
+!.env.example
+**/node_modules/
+**/media-cache/
+**/uploads/
+**/server/media-meta.json
+**/*.mp4
+.DS_Store
+Thumbs.db

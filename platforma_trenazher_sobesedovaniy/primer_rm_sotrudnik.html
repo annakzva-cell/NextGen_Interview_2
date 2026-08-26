@@ -172,8 +172,17 @@
     .q-pill{min-width:36px;height:36px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 10px;font-size:13px;font-weight:900;cursor:pointer;color:#475569;display:inline-flex;align-items:center;justify-content:center}
     .q-pill.active{background:#2563eb;color:#fff;border-color:#2563eb}
     .q-pill.done{border-color:#86efac;background:#f0fdf4;color:#166534}
-    .q-pill.done.active{background:#2563eb;color:#fff;border-color:#2563eb}
-    .q-pill.scored{box-shadow:inset 0 -3px 0 #93c5fd}
+    .q-pill.done.active{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:inset 0 0 0 2px #86efac}
+    .q-pill.scored{outline:3px solid #60a5fa;outline-offset:1px}
+    .q-pill.scored.active{outline-color:#93c5fd}
+    .chat-log{max-height:220px;overflow:auto;margin:8px 0;display:grid;gap:8px}
+    .chat-msg{border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.35;white-space:pre-wrap}
+    .chat-msg.you{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a}
+    .chat-msg.bot{background:#f8fafc;border:1px solid #e2e8f0;color:#334155}
+    .chat-msg.wait{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-weight:700}
+    .chat-msg .who{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;opacity:.8}
+    .copy-flash{animation:copyFlash .8s ease}
+    @keyframes copyFlash{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}100%{box-shadow:0 0 0 6px rgba(34,197,94,0)}}
     .tips-compact{max-height:min(38dvh,340px);overflow:auto;-webkit-overflow-scrolling:touch;font-size:12px}
     .tips-compact h3{font-size:14px;margin:8px 0 4px}
     .tips-compact .issue,.tips-compact .tip,.tips-compact .good-item{padding:6px 8px;margin-top:4px;font-size:12px;line-height:1.3}
@@ -238,8 +247,10 @@
     th{background:#f8fafc;font-size:11px;text-transform:uppercase;color:var(--muted)}
     .scroll-box{max-height:min(32dvh,280px);overflow:auto;-webkit-overflow-scrolling:touch}
     .scroll-box.tall{max-height:min(58dvh,520px)}
-    .toast{position:fixed;right:var(--pad);bottom:var(--pad);background:#020617;color:white;border-radius:16px;padding:12px 14px;opacity:0;transform:translateY(8px);transition:.2s;z-index:30;font-size:13px;max-width:min(360px,calc(100% - 24px))}
-    .toast.show{opacity:1;transform:translateY(0)}
+    .toast{position:fixed;left:50%;bottom:clamp(18px,4vh,36px);transform:translate(-50%,12px);background:#020617;color:white;border-radius:16px;padding:14px 18px;opacity:0;transition:.2s;z-index:40;font-size:15px;font-weight:800;max-width:min(440px,calc(100% - 24px));text-align:center;box-shadow:0 12px 36px rgba(2,6,23,.45);pointer-events:none}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    .toast.ok{background:#166534;border:2px solid #86efac}
+    .toast.warn{background:#9a3412;border:2px solid #fdba74}
     .hidden{display:none!important}
     .role-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
 
@@ -538,8 +549,8 @@
                   <div id="storyFields" class="hidden">
                     <div class="field" style="margin-top:8px">
                       <label for="mediaFiles">Запись ответа</label>
-                      <div class="file-box"><input id="mediaFiles" type="file" multiple accept="audio/*,video/*"><div class="file-list" id="mediaFileList"></div></div>
-                      <p class="mini" id="mediaUploadStatus" style="margin-top:6px">Файл пока только на компьютере. После «Проверить» сохраним в папку обучения и сделаем расшифровку речи.</p>
+                      <div class="file-box"><input id="mediaFiles" type="file" accept="audio/*,video/*"><div class="file-list" id="mediaFileList"></div></div>
+                      <p class="mini" id="mediaUploadStatus" style="margin-top:6px">Выбери один файл видео или аудио. Сразу начнём сохранение в папку обучения. Чтобы заменить — нажми «Удалить» и выбери новый файл.</p>
                     </div>
                     <div class="field"><label for="selfStory">Текстовая расшифровка</label><textarea id="selfStory" class="tall" placeholder="Можно оставить пустым: платформа сама расшифрует запись. Или вставь текст вручную."></textarea></div>
                     <div class="field"><label for="behaviorNotes">Заметки по поведению (необязательно)</label><textarea id="behaviorNotes" placeholder="Авторазбор поведения по видео появится позже. Сюда можно кратко написать свои наблюдения, если хочешь."></textarea>
@@ -555,8 +566,8 @@
                     </div>
                     <div class="card soft" style="margin-top:12px">
                       <h3>Чат-помощник</h3>
-                      <p class="mini">Спроси, как улучшить формулировку. Позже здесь будет полноценный ИИ.</p>
-                      <div id="assistantLog" class="mini" style="max-height:160px;overflow:auto;margin:8px 0;white-space:pre-wrap"></div>
+                      <p class="mini">Спроси, как улучшить формулировку. Отвечает ИИ с опорой на правила платформы.</p>
+                      <div id="assistantLog" class="chat-log" aria-live="polite"></div>
                       <div class="field"><textarea id="assistantInput" rows="2" placeholder="Например: как лучше рассказать про сложную задачу?"></textarea></div>
                       <div class="actions"><button class="btn secondary" type="button" id="assistantSend" data-hint="Спросит помощника по формулировке ответа">Спросить помощника</button></div>
                     </div>
@@ -750,7 +761,16 @@
     const scoreClass = s => s>=8?'high':s>=6?'mid':'low';
     const scoreLabel = s => s>=8?'Зелёный уровень':s>=6?'Жёлтый уровень':'Красный уровень';
 
-    function toast(text, ms=2200){const t=el('toast');t.textContent=text;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),ms)}
+    function toast(text, ms=2800, kind){
+      const t=el('toast');
+      t.textContent=text;
+      t.classList.remove('ok','warn');
+      if(kind==='ok') t.classList.add('ok');
+      if(kind==='warn') t.classList.add('warn');
+      t.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t=setTimeout(()=>{t.classList.remove('show','ok','warn')}, ms);
+    }
     function initHintBar(){
       const bar=el('hintBar'); if(!bar) return;
       let hideT=null;
@@ -879,7 +899,7 @@
       el('entry').classList.toggle('active', role==='entry');
       el('navManager').classList.toggle('hidden', role!=='manager');
       el('navEmployee').classList.toggle('hidden', role!=='employee');
-      el('rolePill').textContent = role==='manager'?'Рес. менеджер / Куратор':role==='employee'?'сотрудник':'выбор роли';
+      el('rolePill').textContent = role==='manager'?'Рес. менеджер / Куратор':role==='employee'?'Сотрудник':'выбор роли';
       el('heroText').textContent = role==='manager'
         ? 'Ты задаёшь критерии и отправляешь ссылку сотруднику. На табло видны только коды ссылок и статусы.'
         : role==='employee'
@@ -910,6 +930,20 @@
         : `<span class="mini">${type==='mediaFiles'?'Видео или аудио пока не прикреплены.':'Файлы пока не прикреплены.'}</span>`;
       qa('.file-remove', el(listId)).forEach(btn=>btn.addEventListener('click',()=>{
         state[btn.dataset.type].splice(Number(btn.dataset.i),1);
+        if(btn.dataset.type==='mediaFiles'){
+          state.mediaRawFiles=[];
+          state.lastMediaUpload=null;
+          if(el('mediaFiles')) el('mediaFiles').value='';
+          setMediaStatus('Файл удалён. Выбери новый — сразу начнём сохранение.', null);
+        }
+        if(btn.dataset.type==='vacancyFiles'){
+          state.vacancyRawFiles=[]; state.vacancyUploads=[];
+          if(el('vacancyFiles')) el('vacancyFiles').value='';
+        }
+        if(btn.dataset.type==='resumeFiles'){
+          state.resumeRawFiles=[]; state.resumeUploads=[];
+          if(el('resumeFiles')) el('resumeFiles').value='';
+        }
         renderFileList(btn.dataset.type, btn.dataset.list);
       }));
     }
@@ -927,10 +961,11 @@
     function mediaLinkStatusHtml(data){
       const url=(data&&data.publicUrl)||'';
       const del=String((data&&data.deleteAt)||'').slice(0,10);
+      const pending=data && data.diskStatus==='pending';
       const link=url
         ? `<a href="${esc(url)}" target="_blank" rel="noopener">открыть файл</a>`
-        : 'файл в локальной папке обучения';
-      return `Сохранено в <b>локальную папку обучения</b>. Ссылка: ${link}. Удалим после <b>${esc(del||'даты + 7 дней')}</b>.`;
+        : (pending ? 'файл уже на компьютере, на Яндекс.Диск уходит в фоне' : 'файл в локальной папке обучения');
+      return `Сохранено для расшифровки. Ссылка: ${link}. Удалим после <b>${esc(del||'даты + 7 дней')}</b>.`;
     }
     function showFeedbackNear(html, prefer){
       const nearSelf=el('storyFeedbackNear');
@@ -1026,17 +1061,24 @@
       const files=Array.from(el(inputId).files||[]);
       state[type]=files.map(f=>({name:f.name,size:f.size}));
       if(type==='mediaFiles'){
-        state.mediaRawFiles=files;
-        const fp=fileFingerprint(files[0]);
+        state.mediaRawFiles=files.slice(0,1);
+        state[type]=state.mediaRawFiles.map(f=>({name:f.name,size:f.size}));
+        const fp=fileFingerprint(state.mediaRawFiles[0]);
         if(state.lastMediaUpload && state.lastMediaUpload.fingerprint===fp){
-          setMediaStatus(mediaSavedShort(state.lastMediaUpload) + ' Повторно не загружаем, пока не выберешь другой файл.', 'ok');
-        }else{
-          state.lastMediaUpload=null;
-          setMediaStatus(files.length
-            ? 'Файл выбран. Нажми «Проверить запись» — сохраним и расшифруем речь автоматически.'
-            : 'Файл пока только на компьютере. После «Проверить» сохраним в папку обучения и сделаем расшифровку речи.',
-            files.length?'wait':null);
+          setMediaStatus(mediaSavedShort(state.lastMediaUpload) + ' Этот же файл уже сохранён.', 'ok');
+          renderFileList(type,listId);
+          toast('Этот файл уже сохранён', 2400, 'ok');
+          return;
         }
+        state.lastMediaUpload=null;
+        renderFileList(type,listId);
+        if(state.mediaRawFiles.length){
+          toast('Начинаю сохранение файла…', 2400);
+          uploadMediaToDisk().catch(e=>toast(e.message||'Не удалось сохранить запись', 4000, 'warn'));
+        }else{
+          setMediaStatus('Выбери один файл видео или аудио.', null);
+        }
+        return;
       }
       if(type==='vacancyFiles'){
         state.vacancyRawFiles=files;
@@ -1083,53 +1125,109 @@
       const fp=fileFingerprint(file);
       if(state.lastMediaUpload && state.lastMediaUpload.fingerprint===fp && state.lastMediaUpload.diskPath){
         setMediaStatus(mediaSavedShort(state.lastMediaUpload)+' Повторно не загружаем.', 'ok');
-        toast('Этот файл уже сохранён — повторно не отправляю', 2800);
         return state.lastMediaUpload;
       }
-      setMediaStatus('Сохраняю в локальную папку обучения…', 'wait');
+      if(uploadMediaToDisk._busy){
+        setMediaStatus('Уже сохраняю предыдущий файл… подожди.', 'wait');
+        return uploadMediaToDisk._busy;
+      }
+      const started=Date.now();
+      const sizeMb=(file.size/1024/1024);
+      const sizeLabel=sizeMb>=1?`${sizeMb.toFixed(1)} МБ`:`${Math.max(1, Math.round(file.size/1024))} КБ`;
+      // Таймаут зависит от размера: локально обычно быстро, но на всякий случай даём запас
+      const timeoutMs=Math.min(15*60*1000, Math.max(3*60*1000, Math.round(sizeMb*20*1000)+120000));
+      let tick=null;
+      const refreshWait=()=>{
+        const sec=Math.round((Date.now()-started)/1000);
+        setMediaStatus(`Сохраняю запись (${sizeLabel})… прошло ${sec} сек. Обычно это быстро.`, 'wait');
+      };
+      refreshWait();
+      tick=setInterval(refreshWait, 1000);
       const fd=new FormData();
       fd.append('file', file, file.name);
       fd.append('code', (state.task&&state.task.code)||'demo');
       fd.append('interviewDate', (state.task&&state.task.date)||'');
       fd.append('kind', 'media');
-      let res;
-      try{
-        res=await fetch(API_BASE+'/api/media/upload',{method:'POST',body:fd});
-      }catch(e){
-        setMediaStatus('Сервер не отвечает. Открой платформу через http://127.0.0.1:8787/primer_rm_sotrudnik.html', 'wait');
-        throw new Error('Сервер не запущен. Открой страницу через адрес 127.0.0.1:8787');
-      }
-      const data=await res.json().catch(()=>({}));
-      if(!res.ok||!data.ok){
-        const msg=data.error||'Не удалось сохранить файл';
-        setMediaStatus(msg, 'wait');
-        throw new Error(msg);
-      }
-      data.fingerprint=fp;
-      state.lastMediaUpload=data;
-      setMediaStatus(mediaLinkStatusHtml(data), 'ok', true);
-      return data;
+      const controller=typeof AbortController!=='undefined'?new AbortController():null;
+      const kill=setTimeout(()=>{ try{controller&&controller.abort()}catch(_){} }, timeoutMs);
+      uploadMediaToDisk._busy=(async()=>{
+        try{
+          let res;
+          try{
+            res=await fetch(API_BASE+'/api/media/upload',{method:'POST',body:fd, signal:controller?controller.signal:undefined});
+          }catch(e){
+            if(e && e.name==='AbortError'){
+              setMediaStatus(`Сохранение слишком долгое (${Math.round(timeoutMs/60000)} мин). Файл ${sizeLabel} — попробуй ещё раз или сожми видео.`, 'wait');
+              throw new Error('Сохранение зависло. Нажми «Удалить» и выбери файл ещё раз.');
+            }
+            setMediaStatus('Сервер не отвечает. Открой платформу через http://127.0.0.1:8787/primer_rm_sotrudnik.html', 'wait');
+            throw new Error('Сервер не запущен. Открой страницу через адрес 127.0.0.1:8787');
+          }
+          const data=await res.json().catch(()=>({}));
+          if(!res.ok||!data.ok){
+            const msg=data.error||'Не удалось сохранить файл';
+            setMediaStatus(msg, 'wait');
+            throw new Error(msg);
+          }
+          data.fingerprint=fp;
+          state.lastMediaUpload=data;
+          setMediaStatus(mediaLinkStatusHtml(data), 'ok', true);
+          toast(sizeMb>=20?'Запись сохранена (файл большой — на Диск уйдёт в фоне)':'Запись сохранена', 3200, 'ok');
+          return data;
+        }finally{
+          clearTimeout(kill);
+          if(tick) clearInterval(tick);
+          uploadMediaToDisk._busy=null;
+        }
+      })();
+      return uploadMediaToDisk._busy;
+    }
+
+    function appendChat(role, text, extraClass){
+      const log=el('assistantLog'); if(!log) return null;
+      const div=document.createElement('div');
+      div.className='chat-msg '+(extraClass||(role==='you'?'you':'bot'));
+      const who=role==='you'?'Ты':role==='wait'?'Подожди':'Помощник';
+      div.innerHTML=`<span class="who">${who}</span>${esc(text)}`;
+      log.appendChild(div);
+      log.scrollTop=log.scrollHeight;
+      return div;
     }
 
     async function askAssistant(){
       const input=el('assistantInput');
-      const log=el('assistantLog');
+      const btn=el('assistantSend');
       const message=(input&&input.value.trim())||'';
-      if(message.length<2){toast('Напиши вопрос помощнику');return}
-      if(log) log.textContent=(log.textContent?log.textContent+'\n\n':'')+'Ты: '+message;
+      if(message.length<2){toast('Напиши вопрос помощнику', 2400, 'warn');return}
+      if(askAssistant._busy){toast('Помощник ещё отвечает на прошлый вопрос — подожди', 2800, 'warn');return}
+      askAssistant._busy=true;
+      if(btn){ btn.disabled=true; btn.textContent='Думаю…'; }
+      appendChat('you', message);
+      if(input) input.value='';
+      const waitNode=appendChat('wait', 'Вопрос принят. Думаю над ответом…', 'wait');
       try{
         const res=await fetch(API_BASE+'/api/assistant/chat',{
           method:'POST',
           headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({message, context:(el('selfStory')&&el('selfStory').value)||''})
+          body:JSON.stringify({
+            message,
+            context:(el('selfStory')&&el('selfStory').value)||'',
+            vacancy:(state.task&&state.task.vacancy)||'',
+            projectInfo:(state.task&&state.task.projectInfo)||'',
+            customerInfo:(state.task&&state.task.customerInfo)||''
+          })
         });
         const data=await res.json().catch(()=>({}));
         if(!res.ok||!data.ok) throw new Error(data.error||'Помощник не ответил');
-        if(log) log.textContent+='\nПомощник: '+data.reply+(data.note?'\n('+data.note+')':'');
-        if(input) input.value='';
+        if(waitNode) waitNode.remove();
+        appendChat('bot', data.reply+(data.note?'\n\n('+data.note+')':''));
       }catch(e){
-        toast(e.message||'Помощник недоступен', 3200);
-        if(log) log.textContent+='\nПомощник: сейчас недоступен. Проверь, что сервер запущен.';
+        if(waitNode) waitNode.remove();
+        appendChat('bot', 'Сейчас недоступен. Проверь, что сервер запущен, и попробуй ещё раз.\n('+(e.message||'ошибка')+')');
+        toast(e.message||'Помощник недоступен', 3200, 'warn');
+      }finally{
+        askAssistant._busy=false;
+        if(btn){ btn.disabled=false; btn.textContent='Спросить помощника'; }
       }
     }
 
@@ -1272,12 +1370,13 @@
     function sendLink(){
       const email=el('email').value.trim();
       const selected=selectedQuestions();
-      if(!email.includes('@')){toast('Укажи корп. почту');return}
-      if(!selected.length){toast('Отметь вопросы');return}
+      if(!email.includes('@')){toast('Укажи корп. почту', 2600, 'warn');return}
+      if(!selected.length){toast('Отметь вопросы', 2600, 'warn');return}
       const code=makeCode();
+      const localLink=`${location.origin}/primer_rm_sotrudnik.html#code=${encodeURIComponent(code)}`;
       const task={
         code, email,
-        link:`https://company.example/training/${code}`,
+        link:localLink,
         role:el('role').value, level:el('level').value,
         date:el('date').value||'не указана',
         vacancy:el('vacancy').value.trim(),
@@ -1294,7 +1393,7 @@
       saveTask(task);
       upsertBoard({code, role:task.role, interviewDate:task.date, sent:true, sentAt:task.sentAt, opened:false, finished:false, avg:null});
       el('managerResult').classList.remove('hidden');
-      el('managerResult').innerHTML=`<b>Ссылка отправлена сотруднику</b><br>Код задания: <b>${esc(code)}</b><br>Обязательных вопросов: ${selected.length}`;
+      el('managerResult').innerHTML=`<b>Готово: задание создано</b><br>Код задания: <b>${esc(code)}</b><br>Обязательных вопросов: ${selected.length}<br><span class="mini">Дальше нажми «Скопировать код задания» и вставь в письмо сотруднику.</span>`;
       el('mailPreview').textContent=`Кому: ${email}
 Тема: Подготовка к собеседованию · задание ${code}
 
@@ -1306,10 +1405,9 @@
 Дата интервью: ${task.date}
 Обязательных вопросов: ${selected.length}
 
-Откройте ссылку:
-${task.link}
-
-Или введите код задания на платформе: ${code}
+Как открыть:
+1) Перейди по ссылке: ${localLink}
+2) Или открой платформу и введи код задания: ${code}
 
 Согласие на обработку данных подтверждаешь сам(а) при входе.
 
@@ -1324,9 +1422,27 @@ ${task.materialsLink||'см. методичку на платформе'}
 ---
 
 NextGen EDU`;
-      el('copyCodeBtn').disabled=false;
-      el('copyCodeBtn').onclick=async()=>{try{await navigator.clipboard.writeText(code);toast('Код скопирован')}catch{toast(code)}};
-      toast('Ссылка отправлена');
+      const copyBtn=el('copyCodeBtn');
+      copyBtn.disabled=false;
+      copyBtn.textContent='Скопировать код задания';
+      copyBtn.onclick=async()=>{
+        try{
+          await navigator.clipboard.writeText(code);
+          copyBtn.textContent='Код скопирован';
+          copyBtn.classList.add('copy-flash');
+          el('managerResult').classList.add('copy-flash');
+          el('managerResult').innerHTML=`<b>Код скопирован в буфер</b><br>Код: <b>${esc(code)}</b><br>Вставь его в письмо сотруднику.`;
+          toast('Код скопирован: '+code, 3500, 'ok');
+          setTimeout(()=>{
+            copyBtn.textContent='Скопировать код задания';
+            copyBtn.classList.remove('copy-flash');
+            el('managerResult').classList.remove('copy-flash');
+          }, 4000);
+        }catch{
+          toast('Скопируй код вручную: '+code, 5000, 'warn');
+        }
+      };
+      toast('Задание создано. Скопируй код на вкладке «Письмо»', 3200, 'ok');
       openTab('mail');
     }
 
@@ -1347,6 +1463,8 @@ NextGen EDU`;
       state.currentCardScore=null;
       state.finishAttempts=0;
       state.mediaFiles=[];
+      state.mediaRawFiles=[];
+      state.lastMediaUpload=null;
       state.hideSingleReview=false;
       if(el('lastAnswerTips')){ el('lastAnswerTips').innerHTML=''; el('lastAnswerTips').classList.remove('hidden'); }
       if(el('overallReview')) el('overallReview').innerHTML='';
@@ -1560,6 +1678,19 @@ NextGen EDU`;
       }
 
       const junk=isGibberish(raw);
+      // Для самопрезентации мусорная расшифровка = понятное «перезапиши/поправь», а не общий «набор символов»
+      if(type==='self' && junk.bad && !junk.soft){
+        return {
+          score:0,
+          issues:[asSentence('Расшифровка получилась нечитаемой (похоже на ошибку распознавания речи). Перезапиши видео или поправь текст в поле расшифровки своими словами.')],
+          strengths:[],
+          tips:[
+            asSentence('Где начать: представься и назови роль.'),
+            asSentence('Что добавить дальше: опыт → личный вклад → инструменты → результат → почему подходишь.')
+          ],
+          critical:true
+        };
+      }
       // Жёсткий мусор - сразу стоп; короткое/общее для self/project пропускаем в структурную проверку
       if(junk.bad && !junk.soft){
         const topicTips=buildQuestionTips(question, lower);
@@ -1596,7 +1727,7 @@ NextGen EDU`;
         if(wc<8){
           return {
             score:0,
-            issues:[asSentence('В записи почти нет речи (или расшифровка слишком короткая — одно-два слова). Перезапиши самопрезентацию: ориентир 2–3 минуты.')],
+            issues:[asSentence(`Расшифровка слишком короткая: распознано всего ${wc} слов(а). Перезапиши самопрезентацию (ориентир 2–3 минуты) или поправь текст вручную.`)],
             strengths:[],
             tips:[
               asSentence('Где начать: представься и назови роль.'),
@@ -1774,13 +1905,13 @@ NextGen EDU`;
     }
 
     async function analyzeSelf(){
-      if(!state.task){toast('Сначала войди по коду');return}
-      if(!state.consented){toast('Сначала подтверди согласие');return}
+      if(!state.task){toast('Сначала войди по коду', 2600, 'warn');return}
+      if(!state.consented){toast('Сначала подтверди согласие', 2600, 'warn');return}
       const btn=el('analyzeSelf');
-      if(btn) btn.disabled=true;
+      if(btn){ btn.disabled=true; btn.textContent='Проверяю…'; }
       try{
-        if(state.mediaRawFiles && state.mediaRawFiles.length){
-          toast('Сохраняю запись…', 2200);
+        if((state.mediaRawFiles && state.mediaRawFiles.length) || (state.lastMediaUpload && state.lastMediaUpload.diskPath)){
+          toast('Сохраняю / проверяю запись…', 2400);
           await uploadMediaToDisk();
         }
         let text=(el('selfStory').value||'').trim();
@@ -1798,7 +1929,7 @@ NextGen EDU`;
             }), 'self');
             state.scores.self=0;
             setMediaStatus(e.message||'Авторасшифровка не удалась', 'wait');
-            toast(e.message||'Не удалось расшифровать', 4200);
+            toast(e.message||'Не удалось расшифровать', 4200, 'warn');
             return;
           }
         }else if(state.lastMediaUpload && text){
@@ -1811,20 +1942,20 @@ NextGen EDU`;
           }catch(_){}
         }
         if(!text && !(state.mediaRawFiles&&state.mediaRawFiles.length) && !state.lastMediaUpload){
-          toast('Прикрепи запись или вставь текст расшифровки');
+          toast('Прикрепи запись или вставь текст расшифровки', 3000, 'warn');
           return;
         }
         if(!text){
-          toast('Нет текста для оценки. Прикрепи запись или вставь расшифровку.');
+          toast('Нет текста для оценки. Прикрепи запись или вставь расшифровку.', 3200, 'warn');
           return;
         }
         const r=analyzeText(el('selfStory').value,'self', null, {behavior: el('behaviorNotes').value});
         if(state.lastMediaUpload) setMediaStatus(mediaLinkStatusHtml(state.lastMediaUpload), 'ok', true);
-        state.scores.self=r.score; renderAnalysis('Оценка самопрезентации', r, 'self'); toast('Проверка: '+r.score+'/10 · смотри блок под кнопкой');
+        state.scores.self=r.score; renderAnalysis('Оценка самопрезентации', r, 'self'); toast('Проверка: '+r.score+'/10 · смотри блок под кнопкой', 2800, 'ok');
       }catch(e){
-        toast(e.message||'Ошибка проверки', 3600);
+        toast(e.message||'Ошибка проверки', 3600, 'warn');
       }finally{
-        if(btn) btn.disabled=false;
+        if(btn){ btn.disabled=false; btn.textContent='Проверить запись / расшифровку'; }
       }
     }
     function projectCardText(card){
@@ -2010,7 +2141,7 @@ NextGen EDU`;
         return `<button type="button" class="${cls}" data-qi="${idx}" title="${esc(qq.text)}">${idx+1}</button>`;
       }).join('');
       el('employeeQuestions').innerHTML=`
-        <p class="mini">Номера вопросов: нажми любой, чтобы открыть. Зелёный = уже есть текст, синяя полоска = уже оценён.</p>
+        <p class="mini">Номера вопросов: нажми любой, чтобы открыть. Зелёный = есть текст · синяя рамка = уже оценён · синяя заливка = сейчас открыт.</p>
         <div class="q-picker">${pills}</div>
         <div class="q-nav">
           <span class="q-progress">Вопрос ${i} из ${n}</span>
@@ -2301,6 +2432,16 @@ ${weakLines}
       renderFeedbackLog();
       initHintBar();
       setRole('entry');
+      // Если в ссылке есть #code=XXXX — сразу открываем вход сотрудника
+      try{
+        const m=(location.hash||'').match(/code=([^&]+)/i);
+        if(m && m[1]){
+          setRole('employee');
+          if(el('taskCodeInput')) el('taskCodeInput').value=decodeURIComponent(m[1]).toUpperCase();
+        }
+      }catch(_){}
+      // Тихая чистка старых файлов на Диске
+      fetch(API_BASE+'/api/maintenance/purge').catch(()=>{});
     }
     setup();
   </script>

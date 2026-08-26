@@ -1,0 +1,9 @@
+﻿# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# Editor / temp
+*.tmp
+~$*
