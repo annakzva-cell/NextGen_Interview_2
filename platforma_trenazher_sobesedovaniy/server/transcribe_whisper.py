@@ -45,7 +45,34 @@ def to_wav(src: Path, wav: Path) -> None:
         fail("Не удалось вытащить звук из файла. " + (err[-1] if err else ""))
 
 
-def transcribe(wav: Path, model_size: str) -> str:
+LONG_PAUSE_SEC = 2.0
+
+
+def speech_metrics(words: list, duration: float) -> dict:
+    if not words:
+        return {}
+    first = words[0].start
+    last = words[-1].end
+    span = max(0.1, last - first)
+    pauses = []
+    for prev, cur in zip(words, words[1:]):
+        gap = cur.start - prev.end
+        if gap >= LONG_PAUSE_SEC:
+            pauses.append({"at": round(prev.end, 1), "sec": round(gap, 1)})
+    pauses.sort(key=lambda p: p["sec"], reverse=True)
+    return {
+        "durationSec": round(float(duration or last), 1),
+        "speechStartSec": round(first, 1),
+        "speechSpanSec": round(span, 1),
+        "words": len(words),
+        "wpm": round(len(words) / (span / 60.0)),
+        "longPauses": len(pauses),
+        "longestPauseSec": pauses[0]["sec"] if pauses else 0,
+        "topPauses": pauses[:3],
+    }
+
+
+def transcribe(wav: Path, model_size: str) -> tuple[str, dict]:
     from faster_whisper import WhisperModel
 
     model = WhisperModel(model_size, device="cpu", compute_type="int8")
@@ -57,17 +84,20 @@ def transcribe(wav: Path, model_size: str) -> str:
         best_of=5,
         temperature=0.0,
         condition_on_previous_text=True,
+        word_timestamps=True,
         initial_prompt="Это устная речь на русском. Самопрезентация или тренировка к собеседованию.",
     )
     parts = []
+    words = []
     for seg in segments:
         t = (seg.text or "").strip()
         if t:
             parts.append(t)
+        words.extend(seg.words or [])
     text = " ".join(parts).strip()
     if not text:
         fail("Речь не распознана. Проверь, что в записи есть голос и нет сильного шума.")
-    return text
+    return text, speech_metrics(words, info.duration)
 
 
 def main() -> None:
@@ -81,12 +111,13 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="ng_whisper_") as tmp:
         wav = Path(tmp) / "audio.wav"
         to_wav(src, wav)
-        text = transcribe(wav, model_size)
+        text, speech = transcribe(wav, model_size)
         print(
             json.dumps(
                 {
                     "ok": True,
                     "transcript": text,
+                    "speech": speech,
                     "model": model_size,
                     "source": "whisper",
                 },

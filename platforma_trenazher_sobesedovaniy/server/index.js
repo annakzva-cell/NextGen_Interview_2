@@ -3,6 +3,7 @@
 const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
+const crypto = require('crypto');
 const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
@@ -18,21 +19,192 @@ const ROOT = path.join(__dirname, '..');
 const META_FILE = path.join(__dirname, 'media-meta.json');
 const CACHE_DIR = path.join(__dirname, 'media-cache');
 const WHISPER_SCRIPT = path.join(__dirname, 'transcribe_whisper.py');
+const FRAMES_SCRIPT = path.join(__dirname, 'extract_frames.py');
+const VIDEO_FRAMES = 6;
 const WHISPER_MODEL = (process.env.WHISPER_MODEL || 'small').trim() || 'small';
 const PYTHON_BIN = (process.env.PYTHON_BIN || 'python').trim() || 'python';
 const AI_BASE_URL = (process.env.AI_BASE_URL || '').trim().replace(/\/+$/, '');
 const AI_API_KEY = (process.env.AI_API_KEY || '').trim();
-const AI_MODEL = (process.env.AI_MODEL || 'claude-sonnet-5').trim() || 'claude-sonnet-5';
+const CURSOR_API_KEY = (process.env.CURSOR_API_KEY || '').trim();
+const AI_PROVIDER = (process.env.AI_PROVIDER || (CURSOR_API_KEY && !process.env.AI_BASE_URL ? 'cursor' : 'portal')).trim().toLowerCase();
+const USE_CURSOR = AI_PROVIDER === 'cursor';
+const AI_MODEL = USE_CURSOR
+  ? ((process.env.CURSOR_MODEL || 'auto').trim() || 'auto')
+  : ((process.env.AI_MODEL || 'claude-sonnet-5').trim() || 'claude-sonnet-5');
+const CURSOR_CWD = path.join(__dirname, 'cursor-empty');
 
 const upload = multer({
   dest: path.join(__dirname, 'uploads'),
   limits: { fileSize: MAX_BYTES }
 });
 
+const HOST = (process.env.HOST || '0.0.0.0').trim() || '0.0.0.0';
+const ACCESS_CODE = (process.env.ACCESS_CODE || '').trim();
+const ACCESS_COOKIE = 'ng_access';
+const ACCESS_TOKEN = ACCESS_CODE
+  ? crypto.createHash('sha256').update(`nextgen:${ACCESS_CODE}`).digest('hex')
+  : '';
+const DATA_DIR = path.join(__dirname, 'data');
+const SHARED_FILE = path.join(DATA_DIR, 'shared.json');
+const TASKS_FILE = path.join(DATA_DIR, 'tasks.json');
+const PUBLIC_PAGES = {
+  '/primer_rm_sotrudnik.html': path.join(ROOT, 'primer_rm_sotrudnik.html'),
+  '/Инструкция_пользователя.html': path.join(ROOT, 'Инструкция_пользователя.html')
+};
+
 const app = express();
+app.set('trust proxy', 'loopback');
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
-app.use(express.static(ROOT));
+
+function readCookie(req, name) {
+  const raw = String(req.headers.cookie || '');
+  for (const part of raw.split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return '';
+}
+
+function hasAccess(req) {
+  if (!ACCESS_TOKEN) return true;
+  const got = Buffer.from(readCookie(req, ACCESS_COOKIE));
+  const want = Buffer.from(ACCESS_TOKEN);
+  return got.length === want.length && crypto.timingSafeEqual(got, want);
+}
+
+const loginFails = new Map();
+function loginBlocked(ip) {
+  const f = loginFails.get(ip);
+  return Boolean(f && f.count >= 10 && Date.now() - f.at < 15 * 60 * 1000);
+}
+
+app.get('/login', (_req, res) => res.type('html').send(LOGIN_PAGE));
+
+app.post('/api/login', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (loginBlocked(ip)) {
+    return res.status(429).json({ ok: false, error: 'Слишком много попыток. Подожди 15 минут.' });
+  }
+  const code = String((req.body && req.body.code) || '').trim();
+  if (!ACCESS_CODE || code !== ACCESS_CODE) {
+    const f = loginFails.get(ip) || { count: 0, at: 0 };
+    loginFails.set(ip, { count: f.count + 1, at: Date.now() });
+    return res.status(401).json({ ok: false, error: 'Неверный пароль.' });
+  }
+  loginFails.delete(ip);
+  res.cookie(ACCESS_COOKIE, ACCESS_TOKEN, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: req.secure,
+    maxAge: 60 * 24 * 60 * 60 * 1000
+  });
+  res.json({ ok: true });
+});
+
+app.use((req, res, next) => {
+  if (req.path === '/api/health' || hasAccess(req)) return next();
+  if (req.path.startsWith('/api/')) {
+    return res.status(401).json({ ok: false, error: 'Нужен пароль доступа. Обнови страницу.' });
+  }
+  res.redirect(`/login?next=${encodeURIComponent(req.originalUrl)}`);
+});
+
+app.get('/', (_req, res) => res.redirect('/primer_rm_sotrudnik.html'));
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  let p = req.path;
+  try { p = decodeURIComponent(p); } catch (_) { /* keep raw */ }
+  if (PUBLIC_PAGES[p]) return res.sendFile(PUBLIC_PAGES[p]);
+  next();
+});
+
+app.get('/api/access/info', (_req, res) => {
+  res.json({ ok: true, protected: Boolean(ACCESS_CODE), accessCode: ACCESS_CODE || null });
+});
+
+function readJsonFile(file, fallback) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
+}
+function writeJsonFile(file, data) {
+  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  const tmp = `${file}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(data), 'utf8');
+  fs.renameSync(tmp, file);
+}
+
+const SHARED_KEYS = {
+  'nextgenDemoBoard.v2': 'board',
+  'nextgenDemoConsent.v2': 'log',
+  'nextgenDemoFeedback.v1': 'log',
+  'nextgenDemoCustomQuestions.v1': 'log',
+  'nextgenDemoErrors.v1': 'map'
+};
+
+function mergeShared(kind, current, incoming) {
+  if (kind === 'map') {
+    const base = current && typeof current === 'object' && !Array.isArray(current) ? current : {};
+    const add = incoming && typeof incoming === 'object' && !Array.isArray(incoming) ? incoming : {};
+    return { ...base, ...add };
+  }
+  const base = Array.isArray(current) ? current : [];
+  const add = Array.isArray(incoming) ? incoming : [];
+  if (kind === 'board') {
+    const byCode = new Map(base.map(r => [r.code, r]));
+    for (const row of add) {
+      if (!row || !row.code) continue;
+      const old = byCode.get(row.code);
+      if (!old || (Number(row.ts) || 0) >= (Number(old.ts) || 0)) byCode.set(row.code, row);
+    }
+    return [...byCode.values()].sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0)).slice(0, 1000);
+  }
+  const seen = new Set();
+  const out = [];
+  for (const row of [...add, ...base]) {
+    const k = JSON.stringify(row);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(row);
+  }
+  return out.slice(0, 1000);
+}
+
+app.post('/api/shared/sync', (req, res) => {
+  const incoming = (req.body && req.body.data) || {};
+  const store = readJsonFile(SHARED_FILE, {});
+  let changed = false;
+  for (const [key, kind] of Object.entries(SHARED_KEYS)) {
+    if (!(key in incoming)) continue;
+    const merged = mergeShared(kind, store[key], incoming[key]);
+    if (JSON.stringify(merged) !== JSON.stringify(store[key])) {
+      store[key] = merged;
+      changed = true;
+    }
+  }
+  if (changed) writeJsonFile(SHARED_FILE, store);
+  const out = {};
+  for (const key of Object.keys(SHARED_KEYS)) if (key in store) out[key] = store[key];
+  res.json({ ok: true, data: out });
+});
+
+app.put('/api/tasks/:code', (req, res) => {
+  const code = String(req.params.code || '').toUpperCase();
+  const task = req.body && req.body.task;
+  if (!/^Z-[A-Z0-9]{4,10}$/.test(code) || !task || task.code !== code) {
+    return res.status(400).json({ ok: false, error: 'Неверное задание.' });
+  }
+  const all = readJsonFile(TASKS_FILE, {});
+  all[code] = task;
+  writeJsonFile(TASKS_FILE, all);
+  res.json({ ok: true });
+});
+
+app.get('/api/tasks/:code', (req, res) => {
+  const code = String(req.params.code || '').toUpperCase();
+  const task = readJsonFile(TASKS_FILE, {})[code];
+  if (!task) return res.status(404).json({ ok: false, error: 'Задание не найдено.' });
+  res.json({ ok: true, task });
+});
 
 function normalizeDiskPath(p) {
   let s = String(p || '').trim().replace(/\\/g, '/');
@@ -48,6 +220,7 @@ function diskHeaders() {
 }
 
 function aiEnabled() {
+  if (USE_CURSOR) return Boolean(CURSOR_API_KEY);
   return Boolean(AI_BASE_URL && AI_API_KEY && AI_MODEL);
 }
 
@@ -89,7 +262,71 @@ async function aiFetch(pathname, body) {
   return data;
 }
 
+let cursorQueue = Promise.resolve();
+
+async function cursorChat(messages) {
+  if (!CURSOR_API_KEY) {
+    const err = new Error('AI не настроен: добавьте CURSOR_API_KEY в server/.env');
+    err.status = 400;
+    throw err;
+  }
+  const texts = [];
+  const images = [];
+  for (const m of messages) {
+    const parts = Array.isArray(m.content) ? m.content : [{ type: 'text', text: String(m.content || '') }];
+    const chunk = [];
+    for (const p of parts) {
+      if (p.type === 'text') chunk.push(p.text);
+      if (p.type === 'image_url') {
+        const match = /^data:([^;]+);base64,(.+)$/.exec(p.image_url?.url || '');
+        if (match) {
+          images.push({ data: match[2], mimeType: match[1] });
+          chunk.push(`[изображение ${images.length}]`);
+        }
+      }
+    }
+    const label = m.role === 'system' ? 'ИНСТРУКЦИЯ' : m.role === 'assistant' ? 'ПРЕДЫДУЩИЙ ОТВЕТ' : 'ЗАПРОС';
+    texts.push(`### ${label}\n${chunk.join('\n')}`);
+  }
+  texts.push('Ответь только итоговым текстом, без инструментов и без пояснений о себе.');
+
+  // 1 CPU / 1 GB on the server: run Cursor agents one at a time.
+  const job = cursorQueue.then(async () => {
+    const { Agent, CursorAgentError } = await import('@cursor/sdk');
+    fs.mkdirSync(CURSOR_CWD, { recursive: true });
+    let agent;
+    try {
+      agent = await Agent.create({
+        apiKey: CURSOR_API_KEY,
+        model: { id: AI_MODEL },
+        tools: [],
+        local: { cwd: CURSOR_CWD }
+      });
+      const run = await agent.send(images.length ? { text: texts.join('\n\n'), images } : texts.join('\n\n'));
+      const result = await run.wait();
+      if (result.status !== 'finished') {
+        const err = new Error(result.error?.message || `Cursor: ${result.status}`);
+        err.status = 502;
+        throw err;
+      }
+      return result.result;
+    } catch (e) {
+      if (e instanceof CursorAgentError && !e.status) e.status = e.isRetryable ? 503 : 502;
+      throw e;
+    } finally {
+      if (agent) await agent[Symbol.asyncDispose]().catch(() => {});
+    }
+  });
+  cursorQueue = job.catch(() => {});
+  return job;
+}
+
 async function aiChat(messages, options = {}) {
+  if (USE_CURSOR) {
+    const content = await cursorChat(messages);
+    if (!content || !String(content).trim()) throw new Error('AI вернул пустой ответ');
+    return String(content).trim();
+  }
   const data = await aiFetch('/v1/chat/completions', {
     model: AI_MODEL,
     messages,
@@ -252,9 +489,8 @@ async function downloadFromDisk(diskPath, destPath) {
   return destPath;
 }
 
-function runWhisper(localPath) {
+function runPythonJson(args, { timeoutMs, timeoutMessage, failMessage }) {
   return new Promise((resolve, reject) => {
-    const args = [WHISPER_SCRIPT, localPath, WHISPER_MODEL];
     const child = spawn(PYTHON_BIN, args, {
       cwd: __dirname,
       windowsHide: true,
@@ -264,13 +500,13 @@ function runWhisper(localPath) {
     let err = '';
     const timer = setTimeout(() => {
       child.kill();
-      reject(new Error('Расшифровка слишком долгая (больше 10 минут). Попробуй более короткий файл.'));
-    }, 10 * 60 * 1000);
+      reject(new Error(timeoutMessage));
+    }, timeoutMs);
     child.stdout.on('data', (d) => { out += d.toString('utf8'); });
     child.stderr.on('data', (d) => { err += d.toString('utf8'); });
     child.on('error', (e) => {
       clearTimeout(timer);
-      reject(new Error(e.message || 'Не удалось запустить Python для расшифровки'));
+      reject(new Error(e.message || 'Не удалось запустить Python'));
     });
     child.on('close', (code) => {
       clearTimeout(timer);
@@ -278,13 +514,50 @@ function runWhisper(localPath) {
       const last = lines[lines.length - 1] || '';
       let data = null;
       try { data = JSON.parse(last); } catch (_) { data = null; }
-      if (data && data.ok && data.transcript) return resolve(data);
+      if (data && data.ok) return resolve(data);
       if (data && data.error) return reject(new Error(data.error));
       const tail = (err || out || '').trim().split(/\r?\n/).slice(-3).join(' ');
-      reject(new Error(tail || `Расшифровка завершилась с ошибкой (код ${code})`));
+      reject(new Error(tail || `${failMessage} (код ${code})`));
     });
   });
 }
+
+async function runWhisper(localPath) {
+  const data = await runPythonJson([WHISPER_SCRIPT, localPath, WHISPER_MODEL], {
+    timeoutMs: 10 * 60 * 1000,
+    timeoutMessage: 'Расшифровка слишком долгая (больше 10 минут). Попробуй более короткий файл.',
+    failMessage: 'Расшифровка завершилась с ошибкой'
+  });
+  if (!data.transcript) throw new Error('Речь не распознана');
+  return data;
+}
+
+function extractFrames(localPath, outDir, count) {
+  return runPythonJson([FRAMES_SCRIPT, localPath, outDir, String(count)], {
+    timeoutMs: 3 * 60 * 1000,
+    timeoutMessage: 'Нарезка кадров слишком долгая (больше 3 минут).',
+    failMessage: 'Нарезка кадров завершилась с ошибкой'
+  });
+}
+
+function parseJsonReply(text) {
+  const s = String(text || '').replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+  const start = s.indexOf('{');
+  const end = s.lastIndexOf('}');
+  if (start < 0 || end <= start) return null;
+  try { return JSON.parse(s.slice(start, end + 1)); } catch { return null; }
+}
+
+const VIDEO_REVIEW_PROMPT = [
+  'Ты тренер по собеседованиям. Тебе дают кадры из видео самопрезентации кандидата (по порядку, с отметкой времени).',
+  'Оцени только то, что видно на кадрах: взгляд в камеру, поза и посадка, мимика и улыбка, жесты и руки, фон, свет и кадр.',
+  'Не оценивай внешность, одежду, возраст, пол и другие личные черты. Не гадай про эмоции, которых не видно.',
+  'Если на кадрах нет человека или лицо не видно, честно напиши это.',
+  'Ответь строго JSON без пояснений вокруг, по-русски, на «ты», коротко и понятно нетехническому человеку:',
+  '{"score": число 0-10, "summary": "1-2 предложения общего впечатления",',
+  ' "items": [{"aspect": "Взгляд|Поза|Мимика|Жесты|Фон и свет", "ok": true/false, "note": "что видно, 1 предложение"}],',
+  ' "tips": ["2-3 конкретных совета, что изменить в следующей записи"]}'
+].join('\n');
 
 async function ensureLocalMedia(row) {
   if (row.localPath && fs.existsSync(row.localPath)) return row.localPath;
@@ -395,6 +668,7 @@ app.get('/api/health', (_req, res) => {
     diskTokenConfigured: Boolean(TOKEN),
     aiConfigured: aiEnabled(),
     aiModel: AI_MODEL,
+    aiProvider: USE_CURSOR ? 'cursor' : 'portal',
     folder: FOLDER,
     port: PORT,
     whisperModel: WHISPER_MODEL,
@@ -591,6 +865,7 @@ app.post('/api/media/transcribe', express.json({ limit: '2mb' }), async (req, re
       ok: true,
       source: row.transcriptSource || 'cache',
       transcript: row.transcript,
+      speech: row.speech || null,
       mediaId: row.id,
       message: 'Взяли уже готовую расшифровку.'
     });
@@ -600,6 +875,7 @@ app.post('/api/media/transcribe', express.json({ limit: '2mb' }), async (req, re
     const localPath = await ensureLocalMedia(row);
     const result = await runWhisper(localPath);
     row.transcript = result.transcript;
+    row.speech = result.speech || null;
     row.transcriptSource = 'whisper';
     row.transcriptAt = new Date().toISOString();
     saveMeta(meta);
@@ -608,6 +884,7 @@ app.post('/api/media/transcribe', express.json({ limit: '2mb' }), async (req, re
       source: 'whisper',
       model: result.model || WHISPER_MODEL,
       transcript: result.transcript,
+      speech: row.speech,
       mediaId: row.id,
       message: 'Расшифровка готова. Текст подставлен для проверки по правилам платформы.'
     });
@@ -618,6 +895,72 @@ app.post('/api/media/transcribe', express.json({ limit: '2mb' }), async (req, re
       mediaId: row.id,
       hint: 'Можно вставить текст вручную в поле «Текстовая расшифровка» и снова нажать «Проверить».'
     });
+  }
+});
+
+app.post('/api/media/video-review', express.json(), async (req, res) => {
+  const mediaId = String((req.body && req.body.mediaId) || '');
+  const meta = loadMeta();
+  const row = meta.find(r => r.id === mediaId);
+  if (!row) {
+    return res.status(404).json({ ok: false, error: 'Сначала загрузи видео.' });
+  }
+  if (row.videoReview) {
+    return res.json({ ok: true, review: row.videoReview, cached: true });
+  }
+  if (!aiEnabled()) {
+    return res.status(503).json({ ok: false, error: 'ИИ не настроен, поэтому поведение в кадре пока не оценивается.' });
+  }
+
+  const tmpDir = path.join(CACHE_DIR, `frames_${row.id}_${Date.now().toString(36)}`);
+  try {
+    const localPath = await ensureLocalMedia(row);
+    const frames = await extractFrames(localPath, tmpDir, VIDEO_FRAMES);
+    const content = [{ type: 'text', text: `Видео длится ${frames.durationSec} сек. Кадры по порядку:` }];
+    for (const f of frames.frames) {
+      const b64 = fs.readFileSync(f.path).toString('base64');
+      content.push({ type: 'text', text: `Кадр на ${f.t} сек:` });
+      content.push({ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${b64}` } });
+    }
+    let reply;
+    try {
+      reply = await aiChat([
+        { role: 'system', content: VIDEO_REVIEW_PROMPT },
+        { role: 'user', content }
+      ], { temperature: 0.2, maxTokens: 900 });
+    } catch (e) {
+      const network = !e.status || e.status >= 500;
+      return res.status(503).json({
+        ok: false,
+        error: network
+          ? `ИИ сейчас недоступен${USE_CURSOR ? '' : ' (часто это выключенный VPN)'}. Разбор речи готов, а разбор поведения в кадре повторится при следующей проверке.`
+          : `ИИ не смог разобрать кадры: ${e.message}`
+      });
+    }
+    const parsed = parseJsonReply(reply);
+    if (!parsed) {
+      return res.status(502).json({ ok: false, error: 'ИИ ответил в неожиданном виде. Попробуй ещё раз.' });
+    }
+    const review = {
+      score: Math.max(0, Math.min(10, Math.round(Number(parsed.score) || 0))),
+      summary: String(parsed.summary || ''),
+      items: (Array.isArray(parsed.items) ? parsed.items : []).slice(0, 6).map(it => ({
+        aspect: String(it.aspect || ''),
+        ok: Boolean(it.ok),
+        note: String(it.note || '')
+      })),
+      tips: (Array.isArray(parsed.tips) ? parsed.tips : []).slice(0, 4).map(String),
+      frames: frames.frames.length,
+      model: AI_MODEL,
+      at: new Date().toISOString()
+    };
+    row.videoReview = review;
+    saveMeta(meta);
+    res.json({ ok: true, review });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message || 'Не удалось разобрать видео' });
+  } finally {
+    fs.promises.rm(tmpDir, { recursive: true, force: true }).catch(() => {});
   }
 });
 
@@ -713,6 +1056,52 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ ok: false, error: err.message || 'Ошибка сервера' });
 });
 
+const LOGIN_PAGE = `<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NextGen · Вход</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:"Segoe UI",Arial,sans-serif;color:#1e293b;
+    background:radial-gradient(circle at 10% 0,rgba(255,255,255,.18),transparent 28%),linear-gradient(135deg,#1e3a5f,#2563eb)}
+  .card{width:min(420px,calc(100% - 32px));background:#fff;border-radius:22px;padding:28px;box-shadow:0 18px 48px rgba(15,23,42,.25)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;margin-bottom:18px}
+  .ng{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#dbeafe;color:#1d4ed8;font-size:13px}
+  h1{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+  p{margin:0 0 16px;color:#64748b;line-height:1.45}
+  label{display:block;margin:0 0 6px;font-size:12px;font-weight:900;color:#64748b;text-transform:uppercase;letter-spacing:.06em}
+  input{width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:12px;font:inherit;font-weight:700;outline:none}
+  input:focus{border-color:#2563eb}
+  button{margin-top:14px;width:100%;border:0;border-radius:12px;padding:12px;background:#2563eb;color:#fff;font:inherit;font-weight:900;cursor:pointer}
+  button:disabled{opacity:.6}
+  .err{margin-top:10px;color:#991b1b;font-weight:700;min-height:1.2em}
+</style></head>
+<body><form class="card" id="f">
+  <div class="brand"><span class="ng">NG</span><span>NextGen EDU</span></div>
+  <h1>Вход на платформу</h1>
+  <p>Введи пароль доступа. Он есть в письме от куратора.</p>
+  <label for="code">Пароль</label>
+  <input id="code" type="password" autocomplete="current-password" autofocus required>
+  <button id="b" type="submit">Войти</button>
+  <div class="err" id="e"></div>
+</form>
+<script>
+  document.getElementById('f').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const b = document.getElementById('b'), e = document.getElementById('e');
+    b.disabled = true; e.textContent = '';
+    try {
+      const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: document.getElementById('code').value }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) { e.textContent = d.error || 'Не получилось войти'; return; }
+      const next = new URLSearchParams(location.search).get('next') || '/primer_rm_sotrudnik.html';
+      const safe = next.startsWith('/') && !next.startsWith('//') ? next : '/';
+      location.replace(safe + location.hash);
+    } catch (_) { e.textContent = 'Нет связи с сервером'; }
+    finally { b.disabled = false; }
+  });
+</script></body></html>`;
+
 if (!fs.existsSync(path.join(__dirname, 'uploads'))) {
   fs.mkdirSync(path.join(__dirname, 'uploads'), { recursive: true });
 }
@@ -720,12 +1109,13 @@ if (!fs.existsSync(CACHE_DIR)) {
   fs.mkdirSync(CACHE_DIR, { recursive: true });
 }
 
-app.listen(PORT, () => {
+app.listen(PORT, HOST, () => {
   console.log(`NextGen server: http://127.0.0.1:${PORT}`);
+  console.log(ACCESS_CODE ? 'Пароль доступа: включён' : 'Пароль доступа: выключен (ACCESS_CODE не задан)');
   console.log(`Открой платформу: http://127.0.0.1:${PORT}/primer_rm_sotrudnik.html`);
   console.log(`Папка на Диске: ${FOLDER}`);
   console.log(`Расшифровка речи: Whisper (${WHISPER_MODEL}) через ${PYTHON_BIN}`);
-  console.log(aiEnabled() ? `AI чат: ${AI_MODEL} через ${AI_BASE_URL}` : 'AI чат: не настроен');
+  console.log(aiEnabled() ? `AI чат: ${AI_MODEL} через ${USE_CURSOR ? 'Cursor SDK' : AI_BASE_URL}` : 'AI чат: не настроен');
   console.log(TOKEN ? 'Токен Диска: найден в .env' : 'Токен Диска: НЕ найден — создайте server/.env');
   purgeExpired().catch(() => {});
   setInterval(() => { purgeExpired().catch(() => {}); }, 15 * 60 * 1000);

@@ -1,0 +1,7 @@
+__DOMAIN__ {
+	request_body {
+		max_size 520MB
+	}
+	encode gzip
+	reverse_proxy 127.0.0.1:8787
+}

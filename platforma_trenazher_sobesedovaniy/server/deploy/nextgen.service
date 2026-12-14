@@ -1,0 +1,17 @@
+[Unit]
+Description=NextGen interview platform
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=nextgen
+Group=nextgen
+WorkingDirectory=/opt/nextgen/app/server
+Environment=HOME=/opt/nextgen
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node index.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

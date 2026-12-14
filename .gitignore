@@ -8,3 +8,5 @@
 **/*.mp4
 .DS_Store
 Thumbs.db
+**/server/data/
+**/server/cursor-empty/

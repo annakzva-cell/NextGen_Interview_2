@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NextGen · Инструкция для куратора и сотрудника</title>
+  <style>
+    :root{
+      --blue:#2563eb;--dark:#1e3a5f;--text:#1e293b;--muted:#64748b;--line:#e2e8f0;--bg:#f8fafc;
+      --shadow:0 18px 48px rgba(15,23,42,.12);
+    }
+    @page{size:A4;margin:0}
+    *{box-sizing:border-box}
+    html,body{margin:0}
+    body{
+      font-family:"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.45;color:var(--text);
+      background:var(--bg);padding:24px 0;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    .page{
+      width:210mm;height:297mm;margin:0 auto;background:white;overflow:hidden;
+      box-shadow:var(--shadow);display:flex;flex-direction:column;
+    }
+    .hero{
+      padding:18px 28px 40px;color:white;
+      background:radial-gradient(circle at 10% 0,rgba(255,255,255,.18),transparent 28%),linear-gradient(135deg,var(--dark),var(--blue));
+    }
+    .top{display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px}
+    .ng{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.16);font-size:13px}
+    .pill{border-radius:999px;padding:5px 11px;background:rgba(255,255,255,.14);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+    h1{margin:16px 0 0;font-size:30px;line-height:1.12;letter-spacing:-.03em}
+    .hero p{margin:8px 0 0;color:#dbeafe;font-size:15.5px}
+
+    .shell{
+      margin:-20px 18px 18px;background:white;border:1px solid var(--line);border-radius:20px;
+      box-shadow:0 10px 30px rgba(15,23,42,.08);padding:20px 26px 18px;flex:1;display:flex;flex-direction:column;
+    }
+    .link-row{
+      display:flex;align-items:center;gap:14px;margin-bottom:22px;
+      background:linear-gradient(135deg,rgba(37,99,235,.08),rgba(30,58,95,.04));border:1px solid #bfdbfe;border-radius:14px;padding:12px 14px;
+    }
+    .link-row .lbl{font-size:12px;font-weight:900;color:var(--blue);text-transform:uppercase;letter-spacing:.07em}
+    .link-row .url{font-size:16px;font-weight:800;margin-top:2px;word-break:break-all}
+    .link-row a.url{display:block;color:var(--ink,#0f172a);text-decoration:none}
+    .link-row .hint{font-size:11.5px;color:#475569;margin-top:3px}
+    .qr{margin-left:auto;flex:0 0 72px;height:72px;border-radius:10px;border:1px solid #bfdbfe;display:grid;place-items:center;background:white}
+
+    .cols{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+    .role{font-size:12px;font-weight:900;color:var(--blue);text-transform:uppercase;letter-spacing:.07em}
+    h2{margin:2px 0 16px;font-size:22px;letter-spacing:-.02em;padding-bottom:10px;border-bottom:2px solid var(--line)}
+
+    ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:15px;counter-reset:s}
+    ol.steps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start}
+    ol.steps li::before{
+      content:counter(s);width:32px;height:32px;border-radius:999px;display:grid;place-items:center;
+      background:#dbeafe;color:#1d4ed8;font-weight:900;font-size:15px;
+    }
+    .step-title{display:block;font-weight:800;font-size:16.5px;line-height:1.25}
+    .step-text{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+
+    .checks{margin-top:auto;padding-top:16px;border-top:2px solid var(--line)}
+    .checks-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .check{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+    .check b{display:block;font-size:15px}
+    .check span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+
+    .bottom{margin-top:18px;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:22px;padding-top:16px;border-top:2px solid var(--line)}
+    h3{margin:0 0 6px;font-size:14px}
+    .scores{display:flex;flex-direction:column;gap:4px}
+    .badge{display:inline-flex;width:max-content;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:900}
+    .badge.low{background:#fee2e2;color:#991b1b}.badge.mid{background:#ffedd5;color:#9a3412}.badge.high{background:#dcfce7;color:#166534}
+    .muted{color:var(--muted);font-size:13px;margin:0}
+    a{color:#1d4ed8;font-weight:800;text-decoration:none}
+
+    @media print{
+      body{background:white;padding:0}
+      .page{box-shadow:none;margin:0}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="top">
+        <div class="brand"><span class="ng">NG</span><span>NextGen EDU</span></div>
+        <span class="pill">Инструкция</span>
+      </div>
+      <h1>Как пройти подготовку<br>к собеседованию</h1>
+      <p>Куратор создаёт задание и отправляет код. Сотрудник готовится по нему до даты интервью.</p>
+    </header>
+
+    <main class="shell">
+      <div class="link-row">
+        <div>
+          <div class="lbl">Ссылка на платформу</div>
+          <a class="url" href="https://195-133-77-55.sslip.io">https://195-133-77-55.sslip.io</a>
+          <div class="hint">Пароль куратор получает у Анны, сотрудник — в письме от куратора. Если сайт не открывается, отключи рабочий VPN.</div>
+        </div>
+        <div class="qr"><svg viewBox="0 0 62 62" width="64" height="64" class="segno"><path transform="scale(2)" class="qrline" stroke="#0f172a" d="M1 1.5h7m3 0h2m1 0h4m1 0h1m1 0h1m1 0h7m-29 1h1m5 0h1m2 0h2m8 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m2 0h5m3 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h1m2 0h2m1 0h2m1 0h1m1 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h9m-17 1h1m2 0h1m1 0h1m1 0h1m1 0h2m1 0h5m3 0h1m1 0h2m1 0h1m-27 1h1m2 0h1m3 0h5m1 0h1m2 0h3m2 0h4m1 0h3m-27 1h1m2 0h2m1 0h1m2 0h1m1 0h3m1 0h2m1 0h2m1 0h4m1 0h1m-29 1h2m5 0h1m1 0h5m2 0h3m2 0h1m2 0h1m2 0h2m-29 1h2m1 0h2m1 0h2m2 0h1m1 0h1m2 0h4m4 0h1m1 0h1m2 0h1m-29 1h1m2 0h1m1 0h1m2 0h2m2 0h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m-27 1h2m2 0h3m3 0h3m1 0h2m2 0h3m1 0h1m2 0h2m-27 1h4m5 0h2m3 0h3m4 0h1m1 0h1m-26 1h3m1 0h1m1 0h1m1 0h6m1 0h1m1 0h1m1 0h3m5 0h1m-28 1h1m1 0h1m1 0h1m3 0h1m2 0h1m4 0h1m1 0h1m2 0h2m1 0h1m3 0h1m-27 1h5m2 0h1m2 0h1m1 0h1m1 0h2m7 0h1m2 0h1m-26 1h1m3 0h2m1 0h2m5 0h2m1 0h1m6 0h1m-28 1h3m2 0h2m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h5m2 0h2m-21 1h1m2 0h1m3 0h1m1 0h1m2 0h1m3 0h1m1 0h3m-29 1h7m2 0h1m1 0h1m2 0h2m2 0h3m1 0h1m1 0h1m2 0h2m-29 1h1m5 0h1m2 0h3m4 0h3m1 0h1m3 0h2m2 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m3 0h1m4 0h7m2 0h2m-29 1h1m1 0h3m1 0h1m4 0h2m1 0h1m3 0h1m4 0h1m2 0h2m-28 1h1m1 0h3m1 0h1m2 0h3m3 0h2m2 0h3m3 0h1m1 0h2m-29 1h1m5 0h1m1 0h4m1 0h6m1 0h4m3 0h2m-29 1h7m3 0h4m2 0h3m1 0h3m1 0h1m2 0h1"/></svg></div>
+      </div>
+
+      <div class="cols">
+        <section>
+          <div class="role">Для куратора</div>
+          <h2>Рес. менеджер / Куратор</h2>
+          <ol class="steps">
+            <li><span><span class="step-title">Открой платформу</span><span class="step-text">Выбери роль «Рес. менеджер / Куратор»</span></span></li>
+            <li><span><span class="step-title">Заполни задание</span><span class="step-text">Дата интервью и корп. почта сотрудника</span></span></li>
+            <li><span><span class="step-title">Добавь вакансию и резюме</span><span class="step-text">Раскрой блок «Обязательно…»</span></span></li>
+            <li><span><span class="step-title">Отметь вопросы</span><span class="step-text">Справа: что сотрудник обязан отработать</span></span></li>
+            <li><span><span class="step-title">Отправь письмо сам</span><span class="step-text">Вкладка «Письмо» → скопируй и отправь со своей почты</span></span></li>
+            <li><span><span class="step-title">Смотри табло</span><span class="step-text">«Табло по ссылкам»: прогресс и балл</span></span></li>
+          </ol>
+        </section>
+
+        <section>
+          <div class="role">Для сотрудника</div>
+          <h2>Сотрудник</h2>
+          <ol class="steps">
+            <li><span><span class="step-title">Открой ссылку из письма</span><span class="step-text">Или роль «Сотрудник» → поле «Код задания»</span></span></li>
+            <li><span><span class="step-title">Прочитай материалы</span><span class="step-text">Вкладка «Материалы»</span></span></li>
+            <li><span><span class="step-title">Поставь галочку согласия</span><span class="step-text">«Самопрезентация». Без неё нет проверки</span></span></li>
+            <li><span><span class="step-title">Запиши видео 2–3 минуты</span><span class="step-text">«Проверить запись…» · ждать 1–2 мин</span></span></li>
+            <li><span><span class="step-title">Заполни карточку проекта</span><span class="step-text">Там же ниже → «Оценить карточку»</span></span></li>
+            <li><span><span class="step-title">Ответь на вопросы</span><span class="step-text">В конце «Завершить подготовку»</span></span></li>
+            <li><span><span class="step-title">Посмотри итог</span><span class="step-text">Вкладка «Итог» → «Собрать отчёт»</span></span></li>
+          </ol>
+        </section>
+      </div>
+
+      <div class="checks">
+        <div class="role" style="margin-bottom:10px">Что оценивает платформа</div>
+        <div class="checks-row">
+          <div class="check"><b>Содержание</b><span>Структура, личный вклад, результат</span></div>
+          <div class="check"><b>Манера речи</b><span>Темп, паузы, слова-паразиты</span></div>
+          <div class="check"><b>Поведение в кадре</b><span>Взгляд, поза, мимика, жесты, свет</span></div>
+        </div>
+      </div>
+
+      <div class="bottom">
+        <div>
+          <h3>Как читать оценку</h3>
+          <div class="scores">
+            <span class="badge high">8–10 · Зелёный уровень</span>
+            <span class="badge mid">6–7 · Жёлтый уровень</span>
+            <span class="badge low">0–5 · Красный уровень</span>
+          </div>
+        </div>
+        <div>
+          <h3>Видео и данные</h3>
+          <p class="muted">Один файл до 500 МБ. Речь расшифровывает платформа, несколько кадров смотрит ИИ (внешний сервис). Удаляется через 7 дней после интервью.</p>
+        </div>
+        <div>
+          <h3>Нужна помощь?</h3>
+          <p class="muted">Чат-помощник под проверкой видео или Анна Куразаева, Education: <a href="https://t.me/anyakurazaeva">@anyakurazaeva</a></p>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
