@@ -93,13 +93,37 @@ app.post('/api/login', (req, res) => {
     return res.status(401).json({ ok: false, error: 'Неверный пароль.' });
   }
   loginFails.delete(ip);
+  grantAccess(req, res);
+  res.json({ ok: true });
+});
+
+function grantAccess(req, res) {
   res.cookie(ACCESS_COOKIE, ACCESS_TOKEN, {
     httpOnly: true,
     sameSite: 'lax',
     secure: req.secure,
     maxAge: 60 * 24 * 60 * 60 * 1000
   });
-  res.json({ ok: true });
+}
+
+app.use((req, res, next) => {
+  if (!ACCESS_CODE || req.method !== 'GET' || typeof req.query.key !== 'string') return next();
+  const ip = req.ip || 'unknown';
+  const got = Buffer.from(req.query.key.trim());
+  const want = Buffer.from(ACCESS_CODE);
+  const ok = !loginBlocked(ip) && got.length === want.length && crypto.timingSafeEqual(got, want);
+  const params = new URL(req.originalUrl, 'http://local').searchParams;
+  params.delete('key');
+  const rest = params.toString();
+  const cleanUrl = `${req.path}${rest ? `?${rest}` : ''}`;
+  if (!ok) {
+    const f = loginFails.get(ip) || { count: 0, at: 0 };
+    loginFails.set(ip, { count: f.count + 1, at: Date.now() });
+    return res.redirect(`/login?next=${encodeURIComponent(cleanUrl)}`);
+  }
+  loginFails.delete(ip);
+  grantAccess(req, res);
+  res.redirect(cleanUrl);
 });
 
 app.use((req, res, next) => {

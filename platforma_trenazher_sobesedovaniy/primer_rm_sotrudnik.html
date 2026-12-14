@@ -1413,6 +1413,9 @@
       if(!selected.length){toast('Отметь вопросы', 2600, 'warn');return}
       const code=makeCode();
       const localLink=`${location.origin}/primer_rm_sotrudnik.html#code=${encodeURIComponent(code)}`;
+      const mailLink=state.accessCode
+        ? `${location.origin}/primer_rm_sotrudnik.html?key=${encodeURIComponent(state.accessCode)}#code=${encodeURIComponent(code)}`
+        : localLink;
       const task={
         code, email,
         link:localLink,
@@ -1445,9 +1448,9 @@
 Обязательных вопросов: ${selected.length}
 
 Как открыть:
-1) Перейди по ссылке: ${localLink}
+1) Перейди по ссылке: ${mailLink}
 2) Или открой платформу и введи код задания: ${code}
-${state.accessCode?`Пароль для входа на платформу: ${state.accessCode}\n`:''}
+${state.accessCode?`Если платформа попросит пароль: ${state.accessCode}\n`:''}
 Согласие на обработку данных подтверждаешь сам(а) при входе.
 
 ---
